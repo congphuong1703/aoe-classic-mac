@@ -146,7 +146,6 @@ aoe/
 | Smoke tự động | Em (khi anh cho chạy) | Mở app → chụp màn hình (`screencapture`) xác nhận vào menu → thoát → không còn tiến trình nào |
 | Gameplay | Anh chơi, em ghi kết quả | Checklist: single player, campaign, random map, death match, scenario editor, AI, save/load, âm thanh + nhạc, phím tắt, chuột, fullscreen ↔ windowed, mọi độ phân giải, tốc độ game, chơi liền 30 phút |
 | Benchmark | `benchmark.sh` | Dung lượng (runtime, prefix, game, DMG), RAM/CPU trung bình và đỉnh (lấy mẫu `ps`), thời gian khởi động, tiến trình sau khi thoát. GPU đo được thì đo, không đo được thì ghi rõ "không đo" |
-
 | Không phụ thuộc máy dev | Em | Máy dev có Homebrew nên phải kiểm tra riêng:<br>• `otool -L` quét toàn bộ bundle, không được có đường dẫn `/opt/homebrew` hay `/usr/local`<br>• Chạy launcher với `env -i` và PATH tối thiểu<br>• Chạy thử trong một macOS user mới<br>Anh không có Mac thứ hai, nên kết quả "chạy trên máy sạch" ghi là **suy luận** |
 
 Báo cáo tách rõ ba loại: **đo thật**, **suy luận**, **chưa đạt**.
