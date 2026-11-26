@@ -96,7 +96,7 @@ init_prefix_if_needed() {
     "$WINE" wineboot --init &&
       "$WINESERVER" -w &&
       "$WINE" regedit /S "$(to_windows_path "$RES/config/wine/aoe.reg")" &&
-      aoe_game_reg "$(aoe_detect_variant "$AOE_GAME_DIR")" "$GAME_WINDIR" > "$AOE_PREFIX/aoe-game.reg" &&
+      aoe_game_reg_for "$AOE_GAME_DIR" "$GAME_WINDIR" > "$AOE_PREFIX/aoe-game.reg" &&
       "$WINE" regedit /S "$(to_windows_path "$AOE_PREFIX/aoe-game.reg")" &&
       "$WINESERVER" -w
   } > "$log" 2>&1 || fail "Khởi tạo Wine thất bại. Xem log: $log"
@@ -107,8 +107,7 @@ init_prefix_if_needed() {
 
 setup_multiplayer_if_needed() {
   [ -f "$AOE_PREFIX/.aoe-mp-ready" ] && return 0
-  local log="$AOE_LOG_DIR/setup-mp-$(date +%Y%m%d-%H%M%S).log" variant
-  variant=$(aoe_detect_variant "$AOE_GAME_DIR") || return 0
+  local log="$AOE_LOG_DIR/setup-mp-$(date +%Y%m%d-%H%M%S).log"
   aoe_install_dplay "$AOE_GAME_DIR" "$AOE_PREFIX" > "$log" 2>&1
   case $? in
     0) ;;
@@ -117,7 +116,7 @@ setup_multiplayer_if_needed() {
   esac
   {
     aoe_dplay_reg > "$AOE_PREFIX/aoe-dplay.reg" &&
-      aoe_mp_reg "$variant" "$(id -F 2>/dev/null || id -un)" > "$AOE_PREFIX/aoe-mp.reg" &&
+      aoe_mp_reg_for "$AOE_GAME_DIR" "$(id -F 2>/dev/null || id -un)" > "$AOE_PREFIX/aoe-mp.reg" &&
       "$WINE" regedit /S "$(to_windows_path "$AOE_PREFIX/aoe-dplay.reg")" &&
       "$WINE" regedit /S "$(to_windows_path "$AOE_PREFIX/aoe-mp.reg")" &&
       "$WINESERVER" -w

@@ -260,4 +260,36 @@ test_find_game_candidates_prefers_full_over_trial() {
   assert_eq "$T/home/Games/Full" "$(head -1 <<<"$out")" "full version listed first"
 }
 
+test_game_key_read_from_exe() {
+  make_game full EMPIRESX.EXE 'x Software\Microsoft\Microsoft Games\Age of Empires Expansion\1.0 y'
+  make_game trial EMPIRESX.EXE 'x Software\Microsoft\Microsoft Games\Age of Empires Expansion Trial\1.00 Age of Empires Expansion Trial y'
+  make_game bare EMPIRESX.EXE 'nothing'
+  assert_eq 'Age of Empires Expansion\1.0' "$(aoe_game_key full)" "full key"
+  assert_eq 'Age of Empires Expansion Trial\1.00' "$(aoe_game_key trial)" "trial key"
+  assert_eq 'Age of Empires Expansion\1.0' "$(aoe_game_key bare)" "fallback key"
+}
+
+test_game_reg_uses_exe_key() {
+  make_game full EMPIRESX.EXE 'Software\Microsoft\Microsoft Games\Age of Empires Expansion\1.0'
+  local reg
+  reg=$(aoe_game_reg_for full 'C:\AOE\')
+  assert_ok grep -qF 'Wow6432Node\Microsoft\Microsoft Games\Age of Empires Expansion\1.0]' <<<"$reg"
+  assert_ok grep -qF '"EXE Path"="C:\\AOE\\"' <<<"$reg"
+}
+
+test_mp_reg_uses_exe_key() {
+  make_game full EMPIRESX.EXE 'Software\Microsoft\Microsoft Games\Age of Empires Expansion\1.0'
+  local reg
+  reg=$(aoe_mp_reg_for full 'An')
+  assert_ok grep -qF '[HKEY_CURRENT_USER\Software\Microsoft\Microsoft Games\Age of Empires Expansion\1.0]' <<<"$reg"
+  assert_ok grep -qF '"Default Age Of Empires Player Name"="An"' <<<"$reg"
+}
+
+test_find_exe_prefers_plain_name() {
+  make_game g Empiresx.exe
+  printf 'x' > g/EmpiresxM.exe
+  printf 'x' > g/Empiresxhd.exe
+  assert_eq Empiresx.exe "$(aoe_find_exe g)" "plain empiresx.exe chosen"
+}
+
 run_tests

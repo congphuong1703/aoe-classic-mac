@@ -201,3 +201,37 @@ aoe_find_game_candidates() {
   done <<<"$hits"
   printf '%s%s' "$full" "$trial"
 }
+
+aoe_game_key() {
+  local exe key
+  exe=$(aoe_find_exe "$1") || return 1
+  key=$(LC_ALL=C grep -aoE 'Software\\Microsoft\\Microsoft Games\\Age of Empires Expansion( Trial)?\\1\.00?' "$1/$exe" | head -1)
+  key="${key#Software\\Microsoft\\Microsoft Games\\}"
+  printf '%s' "${key:-Age of Empires Expansion\\1.0}"
+}
+
+aoe_reg_block() {
+  local root="$1" key="$2"
+  printf '[%s\\Microsoft\\Microsoft Games\\%s]\n' "$root" "$key"
+}
+
+aoe_game_reg_for() {
+  local key p="${2//\\/\\\\}" name
+  key=$(aoe_game_key "$1") || return 1
+  printf 'REGEDIT4\n\n'
+  aoe_reg_block 'HKEY_LOCAL_MACHINE\Software\Wow6432Node' "$key"
+  for name in InstallationDirectory 'EXE Path' CDPath AppPath InstallDirectory; do
+    printf '"%s"="%s"\n' "$name" "$p"
+  done
+  printf '\n'
+}
+
+aoe_mp_reg_for() {
+  local key name
+  key=$(aoe_game_key "$1") || return 1
+  name=$(printf '%s' "$2" | tr -d '"\\')
+  printf 'REGEDIT4\n\n'
+  aoe_reg_block 'HKEY_CURRENT_USER\Software' "$key"
+  printf '"Default Age Of Empires Multiplayer Service"="Internet TCP/IP Connection For DirectPlay"\n'
+  printf '"Default Age Of Empires Player Name"="%s"\n\n' "$name"
+}
