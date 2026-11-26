@@ -32,6 +32,24 @@ Phase này chỉ làm **chơi đơn**. Multiplayer LAN với Windows là phase s
 - **Quy tắc của anh:** em không tự build hay chạy app/game. Mỗi lần cần chạy Wine, chạy game, build hay đóng gói, em sẽ xin phép trong lượt đó.
 - File game anh tự cung cấp. Repo và DMG không chứa file game.
 
+**Chỉ tiêu (theo prompt ban đầu).** Không đạt chỉ tiêu nào thì báo cáo ghi "chưa đạt", kèm nguyên nhân và trade-off đề xuất.
+
+| Chỉ số | Chỉ tiêu |
+|---|---|
+| Tổng dung lượng sau cài | < 1 GB (tối đa 2 GB) |
+| DMG | < 700 MB |
+| RAM khi chơi | < 500 MB |
+| CPU trung bình | < 10% (đo khi đứng yên ở menu chính và trong trận 1 vs 1 AI, 5 phút mỗi kịch bản) |
+| Sau khi thoát | 0 tiến trình, 0 MB |
+| Khởi động (lần 2 trở đi) | < 5 giây (từ lúc bấm mở app đến khi hiện menu chính) |
+
+Phần tối ưu ở mục 9 **thuộc phase này**. Dừng khi đạt chỉ tiêu, hoặc khi bỏ thêm thành phần làm hỏng regression.
+
+**Người dùng và phiên bản macOS** (em tự quyết):
+- Hộp thoại và tài liệu viết bằng tiếng Việt.
+- Khai báo hỗ trợ từ macOS 11, bản macOS đầu tiên chạy trên Apple Silicon.
+- Chỉ test thật trên macOS 26.4.1, các bản khác ghi "chưa test".
+
 ## 4. Các cách đã cân nhắc
 
 | Cách | Trade-off | Kết quả |
@@ -129,6 +147,8 @@ aoe/
 | Gameplay | Anh chơi, em ghi kết quả | Checklist: single player, campaign, random map, death match, scenario editor, AI, save/load, âm thanh + nhạc, phím tắt, chuột, fullscreen ↔ windowed, mọi độ phân giải, tốc độ game, chơi liền 30 phút |
 | Benchmark | `benchmark.sh` | Dung lượng (runtime, prefix, game, DMG), RAM/CPU trung bình và đỉnh (lấy mẫu `ps`), thời gian khởi động, tiến trình sau khi thoát. GPU đo được thì đo, không đo được thì ghi rõ "không đo" |
 
+| Không phụ thuộc máy dev | Em | Máy dev có Homebrew nên phải kiểm tra riêng:<br>• `otool -L` quét toàn bộ bundle, không được có đường dẫn `/opt/homebrew` hay `/usr/local`<br>• Chạy launcher với `env -i` và PATH tối thiểu<br>• Chạy thử trong một macOS user mới<br>Có Mac sạch thì test thêm trên đó. Không có thì ghi kết quả là "suy luận" |
+
 Báo cáo tách rõ ba loại: **đo thật**, **suy luận**, **chưa đạt**.
 
 ## 12. Ký và phân phối
@@ -144,7 +164,16 @@ Báo cáo tách rõ ba loại: **đo thật**, **suy luận**, **chưa đạt**.
 | Video intro không chạy khi bỏ GStreamer | Giữ GStreamer, hoặc chấp nhận bỏ intro nếu game vẫn chạy bình thường |
 | Rosetta bị thu hẹp từ macOS 28 | Ghi vào tài liệu, theo dõi. Hiện không có cách thay |
 | Dock hiện icon "wine" thay vì AOE | Lỗi giao diện, sửa sau (exec hoặc launcher Swift) |
+| Thư mục game có sẵn `ddraw.dll` khác (wrapper cũ) | Chỉ thay trong bản clone. File gốc đổi tên thành `ddraw.dll.orig`, thư mục gốc của anh không đụng tới |
+| Chữ trong game là tiếng Việt (bản Việt hóa) | Chỉnh locale của Wine cho hiển thị đúng. Không sửa file game |
+| Nhạc nền chỉ có dạng track CD | Wine trên Mac không phát được track CD từ thư mục hay ISO. Xử lý theo câu trả lời của anh (mục 15) |
 
 ## 14. Để builder tự quyết
 
 Cách kiểm tra Rosetta và phiên bản macOS tối thiểu, chi tiết copy và validate thư mục game, số log giữ lại, giá trị `maxfps`, thứ tự bỏ thành phần, định dạng báo cáo benchmark.
+
+## 15. Câu hỏi đang chờ anh trả lời
+
+1. Bản game của anh đang ở dạng nào: thư mục đã cài sẵn chạy không cần đĩa, hay bộ cài / file ISO? Chữ trong game là tiếng Anh hay tiếng Việt?
+2. Nhạc nền (dạng track CD): bắt buộc có, hay không có cũng chấp nhận được?
+3. Có Mac thứ hai không cài Homebrew/Xcode để test DMG không?
