@@ -26,6 +26,10 @@ while IFS= read -r rel; do
   rm -rf "${RES:?}/wine/$rel"
 done < "$ROOT/scripts/strip-list.txt"
 
+for loader in "$RES/wine/lib/wine/x86_64-unix/wine" "$RES/wine/lib/wine/x86_64-unix/wine-preloader"; do
+  [ -f "$loader" ] && python3 -I "$ROOT/scripts/brand_wine.py" "$loader" "AOE Classic" local.aoe-classic.game
+done
+
 xattr -cr "$APP"
 codesign --force --deep -s - "$APP" >/dev/null 2>&1
 codesign --verify --deep "$APP"

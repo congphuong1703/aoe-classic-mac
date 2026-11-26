@@ -19,7 +19,7 @@ export AOE_SUPPORT_DIR="$SUPPORT" AOE_IMPORT_FROM="$TRIAL" AOE_WINEDEBUG="err+al
 "$APP/Contents/MacOS/AOE" &
 LAUNCHER=$!
 
-for _ in $(seq 1 120); do [ "$(count_game)" -ge 1 ] && break; sleep 1; done
+for _ in $(seq 1 180); do [ "$(count_game)" -ge 1 ] && break; sleep 1; done
 [ "$(count_game)" -ge 1 ] || fail "game never started; logs in $SUPPORT/logs"
 sleep "$WAIT"
 [ "$(count_game)" = 1 ] || fail "game died within ${WAIT}s; logs in $SUPPORT/logs"

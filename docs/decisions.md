@@ -146,3 +146,14 @@ Ghi lại các quyết định kỹ thuật: nguyên nhân và dữ liệu đo �
 - **F11.** Trên Mac, F11 là phím tắt "Show Desktop" của macOS (thu nhỏ hết cửa sổ), nên game không nhận được phím.
   - Hai cách: bấm **Fn+F11**, hoặc tắt phím tắt Show Desktop trong System Settings → Keyboard → Keyboard Shortcuts → Mission Control.
   - App **không tự đổi cài đặt hệ thống**, vì đó là ngoài phạm vi project.
+
+## 2026-11-26: Mở app hoàn toàn tự động
+
+- Bỏ mọi hộp thoại chọn game:
+  - Lần đầu: tự lấy bản tốt nhất tìm được (full trước trial).
+  - Đang dùng trial mà có bản full: tự chuyển, không hỏi.
+  - Ô chọn thư mục chỉ hiện khi **không tìm thấy** game nào trên máy.
+- **Tên "wine" trên Dock/menu (đã thử, chưa xong).**
+  - Đã vá `Info.plist` nhúng trong loader `x86_64-unix/wine` (`CFBundleName` = "AOE Classic"), cùng kích thước, ký lại ad-hoc, smoke đạt.
+  - NSRunningApplication vẫn báo `localizedName = wine`, vì macOS lấy tên từ **tên file thực thi**. Mà ntdll luôn `exec` lại `<ntdll_dir>/wine` (`wineloader = build_path(ntdll_dir, "wine")`), nên không đổi được bằng symlink hay wrapper.
+  - Muốn hiện "AOE Classic" thì phải build Wine với tên loader khác, hoặc launcher Swift tự host. Để sau. Bản vá plist vẫn giữ vì vô hại: thanh menu "Hide/Quit AOE Classic" dùng `CFBundleName`.
