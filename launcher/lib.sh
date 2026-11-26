@@ -235,3 +235,17 @@ aoe_mp_reg_for() {
   printf '"Default Age Of Empires Multiplayer Service"="Internet TCP/IP Connection For DirectPlay"\n'
   printf '"Default Age Of Empires Player Name"="%s"\n\n' "$name"
 }
+
+aoe_retire_game() {
+  local dest
+  dest="$1-old-$(date +%Y%m%d-%H%M%S)"
+  mv "$1" "$dest" && printf '%s' "$dest"
+}
+
+aoe_full_upgrade_candidate() {
+  [ "$(aoe_detect_variant "$AOE_GAME_DIR" 2>/dev/null)" = trial ] || return 0
+  local d
+  while IFS= read -r d; do
+    [ -n "$d" ] && [ "$(aoe_detect_variant "$d")" = full ] && { printf '%s' "$d"; return 0; }
+  done < <(aoe_find_game_candidates)
+}

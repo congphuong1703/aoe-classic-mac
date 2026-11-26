@@ -69,9 +69,22 @@ autodetect_game() {
   fi
 }
 
+offer_full_upgrade() {
+  [ -d "$AOE_GAME_DIR" ] && [ -z "${AOE_IMPORT_FROM:-}" ] || return 1
+  local full answer
+  full=$(aoe_full_upgrade_candidate)
+  [ -n "$full" ] || return 1
+  answer=$(/usr/bin/osascript -e 'on run argv' -e 'button returned of (display dialog ("Đang chơi bản dùng thử. Tìm thấy bản đầy đủ:" & return & return & (item 1 of argv) & return & return & "Chuyển sang bản đầy đủ? Save của bản dùng thử vẫn giữ.") with title "AOE Classic" buttons {"Để sau", "Chuyển"} default button 2)' -e 'end run' "$full" 2>/dev/null)
+  [ "$answer" = "Chuyển" ] || return 1
+  aoe_retire_game "$AOE_GAME_DIR" >/dev/null || fail "Không chuyển được bản game cũ."
+  rm -f "$AOE_PREFIX/.aoe-ready" "$AOE_PREFIX/.aoe-mp-ready"
+  printf '%s' "$full"
+}
+
 import_game_if_needed() {
-  [ -d "$AOE_GAME_DIR" ] && return 0
   local src="${AOE_IMPORT_FROM:-}"
+  [ -n "$src" ] || src=$(offer_full_upgrade)
+  [ -d "$AOE_GAME_DIR" ] && return 0
   [ -n "$src" ] || src=$(autodetect_game)
   while :; do
     [ -n "$src" ] || src=$(choose_game_folder) || exit 0

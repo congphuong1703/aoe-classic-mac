@@ -76,3 +76,22 @@ Ghi lại các quyết định kỹ thuật: nguyên nhân và dữ liệu đo �
   - Đo thật trên máy dev: 0,4 giây.
 - **Tên app.** `AOE Classic.app`, `CFBundleName` = "AOE Classic". Trước đó tên là `AOE.app`, khó tìm.
 - **Icon.** Tự vẽ bằng `launcher/icon/make-icon.swift` (bức tường thành và chữ AOE, nền đỏ sẫm). Không lấy icon từ EMPIRESX.EXE vì đó là tài sản Microsoft, cũng không dùng logo WineHQ.
+
+## 2026-11-26: Bản game anh tải từ EGO (`~/Downloads/AOEFULL`)
+
+- **Nhận diện.**
+  - `Empiresx.exe` là bản đầy đủ RoR, key `Microsoft Games\Age of Empires Expansion\1.0`. Bản trial dùng `…Trial\1.00`, nên launcher giờ **đọc key thẳng từ exe** thay vì đoán.
+  - Thư mục có 8 bản exe (`M`, `hd`, `r`…). Launcher chọn `Empiresx.exe`.
+- **EGO đã sửa exe.** Bảng import của `Empiresx.exe` gọi thêm:
+  - `ExWE.dll`: `InitExWE`, màn hình MP setup, lưu/nạp cài đặt.
+  - `EGOPlay.dll`: `lpif`/`giif`/`zif`/`apif`/`apgpiif`.
+  - `Service.dll`: thư viện curl, OpenSSL, LOGIN.
+  - `data\dsound.dll`.
+
+  Vì vậy đây **không phải file Microsoft gốc**, và các DLL của EGO chạy chung tiến trình với game. `EGOPlay.dll` có URL thống kê `batv.tech` (`go.asp?...`).
+- **Chạy thử cách ly** (prefix và thư mục game nằm trong scratchpad, đo thật):
+  - Game sống hơn 25 giây, không có hộp thoại lỗi, cửa sổ 1440x900.
+  - `DDRAW.dll` nạp đúng bản cnc-ddraw của mình. `ddraw.dll` của EGO (bản fork cnc-ddraw có HUD/replay) được đổi tên thành `.orig`.
+  - `dplayx.dll` nạp từ **thư mục game** (bản EGO, khác bản MS 6.0a ở syswow64) vì Windows ưu tiên thư mục của exe. Bản MS 6.0a trong `Dplay60a.exe` trùng SHA-256 với bản trong trial.
+- **Chưa xác minh:** menu và gameplay của bản EGO (cần anh nhìn màn hình), Random Map, AI, 8 người, LAN với máy Windows.
+- **Chuyển từ trial sang full.** Khi đang dùng trial mà tìm thấy bản full, app hỏi "Chuyển sang bản đầy đủ?". Bản cũ đổi tên thành `game-old-<thời điểm>`, không xóa. Save nằm trong `saves/` nên dùng chung.

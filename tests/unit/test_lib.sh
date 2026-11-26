@@ -292,4 +292,30 @@ test_find_exe_prefers_plain_name() {
   assert_eq Empiresx.exe "$(aoe_find_exe g)" "plain empiresx.exe chosen"
 }
 
+test_retire_game_keeps_old_copy() {
+  make_game "$T/sup/game" EMPIRESX.EXE "Age of Empires Expansion Trial"
+  local moved
+  moved=$(aoe_retire_game "$T/sup/game")
+  assert_eq 0 "$?" "retire status"
+  assert_fail test -e "$T/sup/game"
+  assert_ok test -f "$moved/EMPIRESX.EXE"
+  case "$moved" in "$T/sup/game-old-"*) ;; *) assert_eq "$T/sup/game-old-*" "$moved" "retired path" ;; esac
+}
+
+test_full_upgrade_candidate() {
+  make_game "$T/home/Games/Full" Empiresx.exe "Age of Empires Expansion"
+  make_game "$T/sup/game" EMPIRESX.EXE "Age of Empires Expansion Trial"
+  local out
+  out=$(HOME="$T/home" AOE_SPOTLIGHT=true AOE_GAME_DIR="$T/sup/game" aoe_full_upgrade_candidate)
+  assert_eq "$T/home/Games/Full" "$out" "full found while trial imported"
+}
+
+test_no_upgrade_when_already_full() {
+  make_game "$T/home/Games/Full2" Empiresx.exe "Age of Empires Expansion"
+  make_game "$T/sup/game" EMPIRESX.EXE "Age of Empires Expansion"
+  local out
+  out=$(HOME="$T/home" AOE_SPOTLIGHT=true AOE_GAME_DIR="$T/sup/game" aoe_full_upgrade_candidate)
+  assert_eq "" "$out" "no offer when full already imported"
+}
+
 run_tests
