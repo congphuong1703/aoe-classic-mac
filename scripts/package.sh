@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-APP="$ROOT/dist/AOE Classic.app"
+APP="$ROOT/dist/Age of Empires.app"
 DMG="$ROOT/dist/AOE.dmg"
 SIGN_ID=""
 [ "${1:-}" = "--sign" ] && SIGN_ID="$2"
@@ -22,7 +22,7 @@ ln -s /Applications "$STAGE/Applications"
 cp "$ROOT/docs/HUONG-DAN.txt" "$STAGE/Hướng dẫn cài đặt.txt"
 
 rm -f "$DMG"
-hdiutil create -volname "AOE Classic" -srcfolder "$STAGE" -fs APFS -format ULMO -quiet "$DMG"
+hdiutil create -volname "Age of Empires" -srcfolder "$STAGE" -fs APFS -format ULMO -quiet "$DMG"
 [ -n "$SIGN_ID" ] && codesign --force -s "$SIGN_ID" "$DMG"
 hdiutil verify -quiet "$DMG"
 echo "packaged $DMG ($(du -h "$DMG" | cut -f1))"

@@ -1,23 +1,24 @@
-AOE CLASSIC CHO MAC
-===================
+AGE OF EMPIRES CHO MAC
+======================
 
-Chạy Age of Empires: Rise of Rome (bản Windows) trên MacBook chip Apple (M1–M5).
+Chạy Age of Empires: Rise of Rome (bản Windows) trên Mac chip Apple (M1–M5)
+hoặc Mac Intel, macOS 11 Big Sur trở lên.
 App KHÔNG kèm game. Bạn cần có thư mục game của riêng mình (có file Empiresx.exe).
 
 
 CÀI ĐẶT
 -------
-1. Kéo "AOE Classic" vào thư mục Applications (biểu tượng bên cạnh).
+1. Kéo "Age of Empires" vào thư mục Applications (biểu tượng bên cạnh).
 2. Chép thư mục game Age of Empires vào Downloads, Desktop, Documents
    hoặc thư mục Games trong thư mục người dùng.
-3. Mở "AOE Classic" từ Launchpad.
+3. Mở "Age of Empires" từ Launchpad.
 
 Lần đầu mở, macOS sẽ báo app "chưa được xác minh" (vì app chưa ký
 bằng tài khoản Apple Developer). Cách mở:
    - Vào System Settings → Privacy & Security
-   - Kéo xuống, bấm "Open Anyway" ở dòng AOE Classic
+   - Kéo xuống, bấm "Open Anyway" ở dòng Age of Empires
    - Mở lại app, bấm "Open"
-Nếu máy chưa có Rosetta 2, app sẽ hỏi cài (cần Internet lần đầu).
+Mac chip Apple chưa có Rosetta 2: app sẽ hỏi cài (cần Internet lần đầu).
 
 Lần đầu khởi động mất khoảng 30–60 giây. Các lần sau vào thẳng game.
 
@@ -42,7 +43,7 @@ MẸO
 GỠ CÀI ĐẶT
 ----------
 Xoá 2 chỗ:
-   /Applications/AOE Classic.app
+   /Applications/Age of Empires.app
    ~/Library/Application Support/AOE Classic
 (Save game nằm trong thư mục thứ hai, sao lưu trước nếu cần.)
 
@@ -50,5 +51,5 @@ Xoá 2 chỗ:
 GAME BỊ TREO
 ------------
 Mở Terminal, chạy:
-   "/Applications/AOE Classic.app/Contents/Resources/wine/bin/wineserver" -k
+   "/Applications/Age of Empires.app/Contents/Resources/wine/bin/wineserver" -k
 Log nằm ở: ~/Library/Application Support/AOE Classic/logs

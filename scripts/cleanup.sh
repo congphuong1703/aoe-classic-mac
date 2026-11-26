@@ -1,5 +1,5 @@
 #!/bin/bash
-APP="${1:-/Applications/AOE Classic.app}"
+APP="${1:-/Applications/Age of Empires.app}"
 SUPPORT="${AOE_SUPPORT_DIR:-$HOME/Library/Application Support/AOE Classic}"
 WINESERVER="$APP/Contents/Resources/wine/bin/wineserver"
 [ -x "$WINESERVER" ] || { echo "not found: $WINESERVER (pass the AOE.app path)" >&2; exit 1; }

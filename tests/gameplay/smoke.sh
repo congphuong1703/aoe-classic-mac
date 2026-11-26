@@ -2,7 +2,7 @@
 set -u
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-APP="${AOE_APP:-$ROOT/dist/AOE Classic.app}"
+APP="${AOE_APP:-$ROOT/dist/Age of Empires.app}"
 TRIAL="${AOE_TRIAL:?set AOE_TRIAL to an extracted trial game folder}"
 MODE="${1:-}"
 WAIT=30

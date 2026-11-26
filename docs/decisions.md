@@ -178,3 +178,10 @@ Ghi lại các quyết định kỹ thuật: nguyên nhân và dữ liệu đo �
   - Phím tắt mà người dùng đã tự tắt sẵn thì không bị bật lên lúc thoát.
   - Nếu launcher bị kill -9, lần mở sau sẽ gộp trạng thái cũ và vẫn bật lại khi thoát. Đăng xuất cũng khôi phục.
 - **Chưa đo:** chưa thử bấm F11 trong game thật sau khi sửa.
+
+## 2026-11-26: Tên "Age of Empires" và logo gốc
+
+- **Tên hiển thị:** đổi thành "Age of Empires" ở `Info.plist`, tiêu đề hộp thoại, plist nhúng trong Wine loader, tên volume DMG và tên `.app`.
+- **Giữ nguyên tên nội bộ:** thư mục dữ liệu `~/Library/Application Support/AOE Classic` vẫn giữ tên cũ, để không mất bản game đã import, prefix và save.
+- **Logo:** `scripts/game_icon.py` đọc icon gốc (36×36, 8-bit) từ `Empiresx.exe` trong bản game local, phóng to theo kiểu nearest-neighbor rồi tạo `.icns`. Repo không chứa icon này. Nếu máy không có game, app dùng icon tự vẽ `launcher/icon/AOE.icns`.
+- **Lưu ý:** icon là tài sản của Microsoft. DMG build trên máy có game sẽ mang icon này đi. Nếu muốn tuân thủ chặt quy tắc "không phát hành file game", build DMG với `AOE_ICON_GAME=/nonexistent`.
