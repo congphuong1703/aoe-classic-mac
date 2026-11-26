@@ -27,3 +27,18 @@ Ghi lại các quyết định kỹ thuật: nguyên nhân và dữ liệu đo �
 
 - GitHub release không công bố digest. SHA-256 lần tải đầu là `0b13ab89a64c9918189b1dadd449ef6ed3cb3b7b19cabd96d8adbd95505bb908`, đã ghim vào `runtime/versions.lock`.
 - Zip gồm `ddraw.dll`, `ddraw.ini`, `Shaders/` và `cnc-ddraw config.exe`. File `config.exe` là GUI cấu hình, không cần nên không đóng gói.
+
+## 2026-11-26: Lần chạy POC đầu tiên (RoR Trial, Wine 11.0 + cnc-ddraw)
+
+- **Tên file trong bản trial.** CAB của bộ cài trial lưu tên 8.3 (`LANGUA~1.DLL`, `FIRSTP~1.CPX`, `MULTIP~1.SCX`), còn bộ cài đổi sang tên dài khi cài. Nếu thiếu `languagex.dll` thì game hiện hộp thoại trống ("Unable to find the language specific dll") rồi dừng. `tests/fixtures/fetch-trial.sh` làm lại bước đổi tên đó. Bản full đã cài sẵn thì có sẵn tên dài.
+- **Kết quả chạy.**
+  - `DDRAW.dll` nạp bản native (cnc-ddraw), qua override AppDefaults.
+  - Game mở toàn màn hình 1440x900, vào được menu. Anh xác nhận và đã bấm tới Multiplayer.
+  - Lỗi `NtUserChangeDisplaySettings … returned -2` không gây hỏng: cnc-ddraw tự lo việc đổi chế độ màn hình.
+- **Multiplayer (đã biết trước, để phase sau).**
+  - Create TCP/IP game báo "Unable to create game… connect to the internet".
+  - Log: `dplay:DP_ReadConnections no service providers?` và `DP_InitializeDPSP … DPERR_UNAVAILABLE`, khớp với việc dpwsockx của Wine chưa hỗ trợ tạo phòng.
+  - Tham khảo: dự án DucLong06/aoe-linux (MIT, Linux, cập nhật 2026-11-25) cài DirectPlay native từ `Dplay60a.exe` có sẵn trong thư mục game và báo LAN chạy được. Đây là hướng cho phase 3. Dự án đó còn phát link Google Drive chứa file game; mình **không dùng** link đó.
+- **Đo nhanh (chưa phải benchmark chính thức).**
+  - RSS của EMPIRESX.EXE từ 47 đến 87 MB. Cả cây tiến trình (wineserver + 2 winedevice + game) dưới 110 MB.
+  - CPU của game có lúc 16.8% khi ở màn hình multiplayer. Task 5 cần đo kỹ.
