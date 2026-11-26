@@ -116,4 +116,28 @@ test_preflight_ok_here() {
   assert_eq 0 "$?" "this M2 Mac with Rosetta passes"
 }
 
+test_link_saves_fresh() {
+  make_game g
+  assert_ok aoe_link_saves g "$T/saves"
+  assert_ok test -L g/savegame
+  assert_eq "$T/saves" "$(readlink g/savegame)" "link target"
+}
+
+test_link_saves_moves_existing() {
+  make_game g
+  mkdir -p g/savegame
+  printf 'old' > g/savegame/a.gam
+  assert_ok aoe_link_saves g "$T/saves"
+  assert_eq old "$(cat "$T/saves/a.gam")" "existing save moved"
+  assert_eq old "$(cat g/savegame/a.gam)" "visible through link"
+}
+
+test_link_saves_idempotent() {
+  make_game g
+  aoe_link_saves g "$T/saves"
+  printf 'x' > "$T/saves/b.gam"
+  assert_ok aoe_link_saves g "$T/saves"
+  assert_ok test -f "$T/saves/b.gam"
+}
+
 run_tests

@@ -97,3 +97,13 @@ aoe_rotate_logs() {
     ls -t -- *.log 2>/dev/null | tail -n +"$((keep + 1))" | while IFS= read -r f; do rm -f -- "$f"; done
   )
 }
+
+aoe_link_saves() {
+  local game="$1" saves="$2"
+  mkdir -p "$saves" || return 1
+  [ -L "$game/savegame" ] && [ "$(readlink "$game/savegame")" = "$saves" ] && return 0
+  if [ -d "$game/savegame" ] && [ ! -L "$game/savegame" ]; then
+    cp -R "$game/savegame/." "$saves/" && rm -rf "$game/savegame" || return 1
+  fi
+  ln -sfn "$saves" "$game/savegame"
+}

@@ -1,0 +1,109 @@
+#!/bin/bash
+set -u
+
+HERE="$(cd "$(dirname "$0")" && pwd)"
+RES="${AOE_RESOURCES:-$HERE/../Resources}"
+. "$RES/lib.sh"
+
+WINE="$RES/wine/bin/wine"
+WINESERVER="$RES/wine/bin/wineserver"
+GAME_WINDIR='C:\AOE\'
+
+alert() {
+  /usr/bin/osascript -e 'on run argv' -e 'display dialog (item 1 of argv) with title "AOE Classic" buttons {"OK"} default button 1 with icon caution' -e 'end run' "$1" >/dev/null 2>&1
+}
+
+fail() {
+  alert "$1"
+  exit 1
+}
+
+to_windows_path() {
+  local p="${1//\//\\}"
+  printf 'Z:%s' "$p"
+}
+
+offer_rosetta_install() {
+  local answer
+  answer=$(/usr/bin/osascript -e 'display dialog "AOE cần Rosetta 2 để chạy game Windows trên chip Apple. Cài Rosetta ngay bây giờ? (cần mật khẩu quản trị, có thể cần Internet)" with title "AOE Classic" buttons {"Thoát", "Cài Rosetta"} default button 2' -e 'button returned of result' 2>/dev/null)
+  [ "$answer" = "Cài Rosetta" ] || exit 1
+  /usr/bin/osascript -e 'do shell script "/usr/sbin/softwareupdate --install-rosetta --agree-to-license" with administrator privileges' >/dev/null 2>&1 ||
+    fail "Cài Rosetta không thành công. Mở Terminal và chạy: softwareupdate --install-rosetta"
+}
+
+run_preflight() {
+  aoe_preflight
+  case $? in
+    0) ;;
+    10) fail "Máy này không được hỗ trợ (cần Mac chip Apple hoặc Intel 64-bit)." ;;
+    11) fail "Cần macOS 11 Big Sur trở lên." ;;
+    12) offer_rosetta_install; aoe_preflight || fail "Rosetta vẫn chưa sẵn sàng. Hãy khởi động lại máy rồi mở lại AOE." ;;
+  esac
+}
+
+choose_game_folder() {
+  /usr/bin/osascript -e 'POSIX path of (choose folder with prompt "Chọn thư mục game Age of Empires: Rise of Rome (có file EMPIRESX.EXE)")' 2>/dev/null
+}
+
+import_game_if_needed() {
+  [ -d "$AOE_GAME_DIR" ] && return 0
+  local src="${AOE_IMPORT_FROM:-}"
+  while :; do
+    [ -n "$src" ] || src=$(choose_game_folder) || exit 0
+    src="${src%/}"
+    aoe_find_exe "$src" >/dev/null && break
+    [ -n "${AOE_IMPORT_FROM:-}" ] && fail "Không tìm thấy EMPIRESX.EXE trong: $src"
+    alert "Không tìm thấy EMPIRESX.EXE trong thư mục đã chọn. Hãy chọn đúng thư mục cài game."
+    src=""
+  done
+  aoe_import_game "$src" "$AOE_GAME_DIR" || fail "Không sao chép được game vào $AOE_GAME_DIR"
+  aoe_install_ddraw "$AOE_GAME_DIR" "$RES/cnc-ddraw" "$RES/config/ddraw/ddraw.ini" ||
+    fail "Không cài được cnc-ddraw vào thư mục game."
+  aoe_link_saves "$AOE_GAME_DIR" "$AOE_SAVES_DIR" || fail "Không tạo được thư mục save: $AOE_SAVES_DIR"
+  rm -f "$AOE_PREFIX/.aoe-ready"
+}
+
+init_prefix_if_needed() {
+  [ -f "$AOE_PREFIX/.aoe-ready" ] && return 0
+  local log="$AOE_LOG_DIR/setup-$(date +%Y%m%d-%H%M%S).log"
+  mkdir -p "$AOE_PREFIX"
+  {
+    "$WINE" wineboot --init &&
+      "$WINESERVER" -w &&
+      "$WINE" regedit /S "$(to_windows_path "$RES/config/wine/aoe.reg")" &&
+      aoe_game_reg "$(aoe_detect_variant "$AOE_GAME_DIR")" "$GAME_WINDIR" > "$AOE_PREFIX/aoe-game.reg" &&
+      "$WINE" regedit /S "$(to_windows_path "$AOE_PREFIX/aoe-game.reg")" &&
+      "$WINESERVER" -w
+  } > "$log" 2>&1 || fail "Khởi tạo Wine thất bại. Xem log: $log"
+  ln -sfn "$AOE_GAME_DIR" "$AOE_PREFIX/drive_c/AOE"
+  ln -sfn "$AOE_GAME_DIR" "$AOE_PREFIX/dosdevices/d:"
+  touch "$AOE_PREFIX/.aoe-ready"
+}
+
+cleanup() {
+  WINEPREFIX="$AOE_PREFIX" "$WINESERVER" -k >/dev/null 2>&1
+}
+
+main() {
+  aoe_paths
+  mkdir -p "$AOE_SUPPORT_DIR" "$AOE_LOG_DIR"
+  run_preflight
+  aoe_is_running "$AOE_PREFIX" && exit 0
+
+  export WINEPREFIX="$AOE_PREFIX"
+  export WINEDEBUG="${AOE_WINEDEBUG:--all}"
+  export WINEDLLOVERRIDES="mscoree,mshtml=;winemenubuilder.exe=d"
+  unset WINEARCH
+
+  import_game_if_needed
+  init_prefix_if_needed
+
+  trap cleanup EXIT
+  aoe_rotate_logs "$AOE_LOG_DIR" 5
+  local exe
+  exe=$(aoe_find_exe "$AOE_GAME_DIR") || fail "Thư mục game bị thiếu EMPIRESX.EXE: $AOE_GAME_DIR"
+  cd "$AOE_GAME_DIR" || fail "Không mở được thư mục game."
+  "$WINE" "$GAME_WINDIR$exe" > "$AOE_LOG_DIR/run-$(date +%Y%m%d-%H%M%S).log" 2>&1
+}
+
+main "$@"
