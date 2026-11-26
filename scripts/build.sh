@@ -3,7 +3,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DL="$ROOT/runtime/downloads"
-APP="$ROOT/dist/AOE.app"
+APP="$ROOT/dist/AOE Classic.app"
 RES="$APP/Contents/Resources"
 
 [ -x "$DL/wine/bin/wine" ] || { echo "run scripts/fetch.sh first" >&2; exit 1; }
@@ -15,6 +15,7 @@ cp "$ROOT/launcher/AOE" "$APP/Contents/MacOS/AOE"
 cp "$ROOT/launcher/Info.plist" "$APP/Contents/Info.plist"
 cp "$ROOT/launcher/lib.sh" "$RES/lib.sh"
 cp -R "$ROOT/launcher/tools" "$RES/tools"
+cp "$ROOT/launcher/icon/AOE.icns" "$RES/AOE.icns"
 cp -R "$ROOT/config/wine" "$ROOT/config/ddraw" "$RES/config/"
 cp "$DL/cnc-ddraw/ddraw.dll" "$RES/cnc-ddraw/"
 cp -R "$DL/cnc-ddraw/Shaders" "$RES/cnc-ddraw/"

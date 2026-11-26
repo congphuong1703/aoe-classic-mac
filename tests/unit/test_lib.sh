@@ -213,4 +213,51 @@ test_cab_extract_real_carver() {
   assert_fail aoe_dplay_cab_extract fake.exe out
 }
 
+no_spotlight() { return 0; }
+
+test_find_game_candidates_scans_common_dirs() {
+  make_game "$T/home/Games/AoE"
+  make_game "$T/home/Downloads/Đế chế/RoR" empiresx.exe
+  mkdir -p "$T/home/Documents/empty"
+  local out
+  out=$(HOME="$T/home" AOE_SPOTLIGHT=no_spotlight aoe_find_game_candidates)
+  assert_ok grep -qxF "$T/home/Games/AoE" <<<"$out"
+  assert_ok grep -qxF "$T/home/Downloads/Đế chế/RoR" <<<"$out"
+  assert_eq 2 "$(grep -c . <<<"$out")" "exactly two candidates"
+}
+
+test_find_game_candidates_skips_own_copy() {
+  make_game "$T/support/game"
+  make_game "$T/home/Games/AoE"
+  local out
+  out=$(HOME="$T/home" AOE_SUPPORT_DIR="$T/support" AOE_SPOTLIGHT=true bash -c ". '$HERE/../../launcher/lib.sh'; aoe_paths; aoe_find_game_candidates")
+  assert_fail grep -qF "$T/support/game" <<<"$out"
+  assert_ok grep -qxF "$T/home/Games/AoE" <<<"$out"
+}
+
+fake_spotlight() { printf '%s\n' "$T/spot/AoE/EMPIRESX.EXE" "$T/spot/AoE/EMPIRESX.EXE" "/nonexistent/EMPIRESX.EXE"; }
+
+test_find_game_candidates_uses_spotlight_and_dedups() {
+  make_game "$T/spot/AoE"
+  mkdir -p "$T/home"
+  local out
+  out=$(HOME="$T/home" AOE_SPOTLIGHT=fake_spotlight aoe_find_game_candidates)
+  assert_eq "$T/spot/AoE" "$out" "one deduped existing spotlight hit"
+}
+
+test_find_game_candidates_none() {
+  mkdir -p "$T/home"
+  local out
+  out=$(HOME="$T/home" AOE_SPOTLIGHT=no_spotlight aoe_find_game_candidates)
+  assert_eq "" "$out" "no candidates"
+}
+
+test_find_game_candidates_prefers_full_over_trial() {
+  make_game "$T/home/Games/Trial" EMPIRESX.EXE "Age of Empires Expansion Trial"
+  make_game "$T/home/Games/Full" EMPIRESX.EXE "Age of Empires Expansion"
+  local out
+  out=$(HOME="$T/home" AOE_SPOTLIGHT=no_spotlight aoe_find_game_candidates)
+  assert_eq "$T/home/Games/Full" "$(head -1 <<<"$out")" "full version listed first"
+}
+
 run_tests

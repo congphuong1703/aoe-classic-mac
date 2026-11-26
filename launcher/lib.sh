@@ -172,3 +172,32 @@ aoe_mp_reg() {
   printf '"Default Age Of Empires Multiplayer Service"="Internet TCP/IP Connection For DirectPlay"\n'
   printf '"Default Age Of Empires Player Name"="%s"\n\n' "$name"
 }
+
+aoe_spotlight_exes() {
+  /usr/bin/mdfind -onlyin "$HOME" 'kMDItemFSName == "empiresx.exe"c' 2>/dev/null
+}
+
+aoe_find_game_candidates() {
+  local d hits="" own="${AOE_GAME_DIR:-}"
+  while IFS= read -r d; do
+    [ -n "$d" ] && hits="$hits$(dirname "$d")"$'\n'
+  done < <("${AOE_SPOTLIGHT:-aoe_spotlight_exes}")
+  for d in "$HOME/Games" "$HOME/Downloads" "$HOME/Desktop" "$HOME/Documents" /Applications; do
+    [ -d "$d" ] || continue
+    while IFS= read -r d; do
+      hits="$hits$(dirname "$d")"$'\n'
+    done < <(/usr/bin/find "$d" -maxdepth 4 -iname empiresx.exe -type f 2>/dev/null)
+  done
+  local full="" trial="" seen=$'\n'
+  while IFS= read -r d; do
+    [ -n "$d" ] || continue
+    case "$seen" in *$'\n'"$d"$'\n'*) continue ;; esac
+    seen="$seen$d"$'\n'
+    [ -n "$own" ] && [ "$d" = "$own" ] && continue
+    case "$(aoe_detect_variant "$d")" in
+      full) full="$full$d"$'\n' ;;
+      trial) trial="$trial$d"$'\n' ;;
+    esac
+  done <<<"$hits"
+  printf '%s%s' "$full" "$trial"
+}

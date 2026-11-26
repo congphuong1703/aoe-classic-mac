@@ -4,15 +4,17 @@
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>vi</string>
+	<key>CFBundleDisplayName</key>
+	<string>AOE Classic</string>
 	<key>CFBundleExecutable</key>
+	<string>AOE</string>
+	<key>CFBundleIconFile</key>
 	<string>AOE</string>
 	<key>CFBundleIdentifier</key>
 	<string>local.aoe-classic</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>AOE</string>
-	<key>CFBundleDisplayName</key>
 	<string>AOE Classic</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
@@ -20,10 +22,10 @@
 	<string>0.1.0</string>
 	<key>CFBundleVersion</key>
 	<string>1</string>
-	<key>LSMinimumSystemVersion</key>
-	<string>11.0</string>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.strategy-games</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>11.0</string>
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSLocalNetworkUsageDescription</key>

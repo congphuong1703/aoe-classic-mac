@@ -67,3 +67,12 @@ Ghi lại các quyết định kỹ thuật: nguyên nhân và dữ liệu đo �
 - **Đo thật.** Sau khi cài, log game có `DPLAYX.dll … native`, lỗi `no service providers` / `DPERR_UNAVAILABLE` không còn, smoke test đạt.
 - **Chưa kiểm thử:** tạo phòng thật, Windows ↔ Mac, nhiều máy Mac. Multiplayer vẫn **CHƯA HOÀN THÀNH** cho tới khi có kết quả test thật.
 - Tham khảo: DucLong06/aoe-linux (MIT) dùng cùng cách và báo LAN chạy được trên Linux.
+
+## 2026-11-26: Tự tìm game, tên app, icon
+
+- **Tự tìm game (lần mở đầu).** Spotlight (`mdfind -onlyin $HOME`, tìm `empiresx.exe` không phân biệt hoa thường) trước. Sau đó quét `~/Games`, `~/Downloads`, `~/Desktop`, `~/Documents`, `/Applications`, sâu tối đa 4 cấp, phòng khi Spotlight bị tắt.
+  - Kết quả được khử trùng lặp, bỏ bản sao của chính app, xếp bản full trước bản trial.
+  - Có 1 bản: hỏi "Dùng bản này?". Có nhiều bản: cho chọn trong danh sách. Không có bản nào, hoặc anh bấm "Chọn thư mục khác…": mở ô chọn thư mục như cũ.
+  - Đo thật trên máy dev: 0,4 giây.
+- **Tên app.** `AOE Classic.app`, `CFBundleName` = "AOE Classic". Trước đó tên là `AOE.app`, khó tìm.
+- **Icon.** Tự vẽ bằng `launcher/icon/make-icon.swift` (bức tường thành và chữ AOE, nền đỏ sẫm). Không lấy icon từ EMPIRESX.EXE vì đó là tài sản Microsoft, cũng không dùng logo WineHQ.

@@ -45,9 +45,34 @@ choose_game_folder() {
   /usr/bin/osascript -e 'POSIX path of (choose folder with prompt "Chọn thư mục game Age of Empires: Rise of Rome (có file EMPIRESX.EXE)")' 2>/dev/null
 }
 
+confirm_found_game() {
+  local label="$1" answer
+  answer=$(/usr/bin/osascript -e 'on run argv' -e 'button returned of (display dialog ("Tìm thấy game Age of Empires trên máy:" & return & return & (item 1 of argv) & return & return & "Dùng bản này?") with title "AOE Classic" buttons {"Thoát", "Chọn thư mục khác…", "Dùng bản này"} default button 3 cancel button 1)' -e 'end run' "$label" 2>/dev/null) || exit 0
+  [ "$answer" = "Dùng bản này" ]
+}
+
+pick_from_candidates() {
+  local list="$1" choice
+  choice=$(/usr/bin/osascript -e 'on run argv' -e 'set picked to choose from list argv with title "AOE Classic" with prompt "Tìm thấy nhiều bản Age of Empires. Chọn bản muốn dùng:" OK button name "Dùng bản này" cancel button name "Chọn thư mục khác…"' -e 'if picked is false then return ""' -e 'return item 1 of picked' -e 'end run' $list 2>/dev/null)
+  printf '%s' "$choice"
+}
+
+autodetect_game() {
+  local found count IFS=$'\n'
+  found=$(aoe_find_game_candidates)
+  [ -n "$found" ] || return 1
+  count=$(printf '%s\n' "$found" | grep -c .)
+  if [ "$count" -eq 1 ]; then
+    confirm_found_game "$found" && printf '%s' "$found"
+  else
+    pick_from_candidates "$found"
+  fi
+}
+
 import_game_if_needed() {
   [ -d "$AOE_GAME_DIR" ] && return 0
   local src="${AOE_IMPORT_FROM:-}"
+  [ -n "$src" ] || src=$(autodetect_game)
   while :; do
     [ -n "$src" ] || src=$(choose_game_folder) || exit 0
     src="${src%/}"
