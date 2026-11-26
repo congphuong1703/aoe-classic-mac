@@ -118,3 +118,12 @@ Ghi lại các quyết định kỹ thuật: nguyên nhân và dữ liệu đo �
   1. Tìm hiểu vì sao hook không gắn vào exe EGO, rồi sửa trong cnc-ddraw.
   2. Thêm một DLL proxy nhỏ, tự viết, chỉ bọc `PeekMessageA` để nhường CPU khi hàng đợi rỗng. Không sửa exe, không đổi thời gian game.
   3. Chấp nhận 100% một nhân như trên Windows. App vẫn chạy được, chỉ tốn pin hơn.
+
+## 2026-11-26: Bản EGO treo khi bấm Multiplayer
+
+- Anh báo: bấm Multiplayer rồi chờ mãi không vào được, sau đó không thoát được game. Em đã tắt bằng `wineserver -k` của chính prefix AOE, không còn tiến trình nào sót lại.
+- Phân tích tĩnh thư mục EGO:
+  - `dplayx.dll` và `dpwsockx.dll` trong thư mục game là bản **EGO tự build** (`dpwsockx` có 17 chuỗi "EGOPLAY": network HUD, replay, `report_*`, `is_host`, "unsupported EXE; skipped"). Game nạp bản trong thư mục game trước, nên bỏ qua DirectPlay 6.0a của Microsoft mà app đã cài vào syswow64.
+  - `ExWE.dll` vẽ màn hình MP setup riêng (`InitMPSetupScreen`). `Service.dll` có RPC server, LDAP, curl/OpenSSL và LOGIN. `EGOPlay.dll` dùng WinINet để gọi về server EGO.
+  - Nghĩa là màn Multiplayer của bản này **phụ thuộc client và server EGO**. Không có client EGO (chỉ chạy trên Windows) thì có thể chờ mãi.
+- Đây là **suy luận** từ phân tích tĩnh, chưa trace runtime màn Multiplayer.
