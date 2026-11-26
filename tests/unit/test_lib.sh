@@ -355,4 +355,53 @@ test_dplay_reg_removes_modem_and_serial_providers() {
   assert_fail grep -qF 'Internet TCP/IP Connection For DirectPlay]' <<<"$reg"
 }
 
+fake_screens_two() { printf '0 0 1440 900 1\n-2560 -499 2560 1440 0\n'; }
+fake_screens_one() { printf '0 0 1440 900 1\n'; }
+
+test_external_screen_picks_largest_non_main() {
+  assert_eq "-2560 -499 2560 1440" "$(AOE_SCREENS=fake_screens_two aoe_external_screen)" "dell rect"
+}
+
+test_external_screen_none_with_single_display() {
+  AOE_SCREENS=fake_screens_one aoe_external_screen >/dev/null
+  assert_eq 1 "$?" "no external"
+}
+
+test_apply_screen_writes_window_rect() {
+  printf '[ddraw]\nrenderer=opengl\nwindowed=false\nfullscreen=true\nposX=5\n\n[empiresx]\nresolutions=2\n' > d.ini
+  aoe_apply_screen d.ini "-2560 -499 2560 1440"
+  assert_eq "windowed=true" "$(grep '^windowed=' d.ini)" "borderless windowed"
+  assert_eq "fullscreen=false" "$(grep '^fullscreen=' d.ini)" "no main-screen fullscreen"
+  assert_eq "border=false" "$(grep '^border=' d.ini)" "no border"
+  assert_eq "posX=-2560" "$(grep '^posX=' d.ini)" "x"
+  assert_eq "posY=-499" "$(grep '^posY=' d.ini)" "y"
+  assert_eq "width=2560" "$(grep '^width=' d.ini)" "w"
+  assert_eq "height=1440" "$(grep '^height=' d.ini)" "h"
+  assert_eq 1 "$(grep -c '^posX=' d.ini)" "posX not duplicated"
+  assert_eq "resolutions=2" "$(sed -n '/^\[empiresx\]/,$p' d.ini | grep '^resolutions=')" "game section untouched"
+  assert_eq "" "$(sed -n '/^\[empiresx\]/,$p' d.ini | grep '^posX=')" "keys only in [ddraw]"
+}
+
+test_apply_screen_main_restores_fullscreen() {
+  printf '[ddraw]\nwindowed=true\nfullscreen=false\nborder=false\nposX=-2560\nposY=-499\nwidth=2560\nheight=1440\n' > d.ini
+  aoe_apply_screen d.ini ""
+  assert_eq "fullscreen=true" "$(grep '^fullscreen=' d.ini)" "fullscreen on main"
+  assert_eq "" "$(grep '^posX=' d.ini)" "posX removed"
+  assert_eq "" "$(grep '^width=' d.ini)" "width removed"
+}
+
+test_apply_screen_handles_crlf_ini() {
+  printf '; hdr\r\n[ddraw]\r\nwindowed=false\r\nfullscreen=true\r\nsavesettings=1\r\n[empiresx]\r\nresolutions=2\r\n' > d.ini
+  aoe_apply_screen d.ini "-2560 -499 2560 1440"
+  assert_eq 1 "$(grep -c '^posX=-2560' d.ini)" "posX written into CRLF ini"
+  assert_eq 1 "$(grep -c '^fullscreen=false' d.ini)" "fullscreen replaced"
+  assert_eq 0 "$(grep -c $'\r' d.ini)" "normalized to LF"
+}
+
+test_apply_screen_disables_savesettings() {
+  printf '[ddraw]\nsavesettings=1\n' > d.ini
+  aoe_apply_screen d.ini "-2560 -499 2560 1440"
+  assert_eq "savesettings=0" "$(grep '^savesettings=' d.ini)" "launcher owns window placement"
+}
+
 run_tests

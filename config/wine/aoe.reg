@@ -1,0 +1,23 @@
+REGEDIT4
+
+[HKEY_CURRENT_USER\Software\Wine\AppDefaults\EMPIRESX.EXE\DllOverrides]
+"ddraw"="native,builtin"
+
+[HKEY_CURRENT_USER\Software\Wine\AppDefaults\Empires.exe\DllOverrides]
+"ddraw"="native,builtin"
+
+[HKEY_CURRENT_USER\Software\Wine\DllOverrides]
+"winemenubuilder.exe"=""
+"mscoree"=""
+"mshtml"=""
+
+[HKEY_CURRENT_USER\Software\Wine\Mac Driver]
+"LeftOptionIsAlt"="y"
+"RightOptionIsAlt"="y"
+
+[HKEY_CURRENT_USER\Software\Wine\WineDbg]
+"ShowCrashDialog"=dword:00000000
+
+[HKEY_LOCAL_MACHINE\Software\Wine\Drives]
+"d:"="cdrom"
+

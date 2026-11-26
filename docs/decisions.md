@@ -127,3 +127,22 @@ Ghi lại các quyết định kỹ thuật: nguyên nhân và dữ liệu đo �
   - `ExWE.dll` vẽ màn hình MP setup riêng (`InitMPSetupScreen`). `Service.dll` có RPC server, LDAP, curl/OpenSSL và LOGIN. `EGOPlay.dll` dùng WinINet để gọi về server EGO.
   - Nghĩa là màn Multiplayer của bản này **phụ thuộc client và server EGO**. Không có client EGO (chỉ chạy trên Windows) thì có thể chờ mãi.
 - Đây là **suy luận** từ phân tích tĩnh, chưa trace runtime màn Multiplayer.
+
+## 2026-11-26: Multiplayer chạy được với bản full (EGO)
+
+- **Lỗi 1: treo.**
+  - Nguyên nhân: `dplayx.dll` và `dpwsockx.dll` của EGO nằm trong thư mục game và được nạp trước.
+  - Cách sửa: launcher đổi tên chúng thành `*.ego-disabled` trong **bản sao** của app (thư mục gốc `Downloads/AOEFULL` không bị đụng). Game dùng DirectPlay 6.0a của Microsoft trong syswow64.
+- **Lỗi 2: game tự thoát khi vào Multiplayer.**
+  - Nguyên nhân: `dpmodemx.dll` (Modem/Serial SP) gọi TAPI, mà TAPI trong Wine chỉ là stub, nên `lineInitialize` lỗi rồi `NtRaiseException: Exception frame is not in stack limits` trên luồng mạng.
+  - Cách sửa: `aoe_dplay_reg` xóa Service Provider Modem và Serial ở cả hai nhánh registry. TCP/IP vẫn giữ.
+- **Đo thật:** anh xác nhận **vào được phòng chờ** (Multiplayer → TCP/IP → Create). Log có `dplayx.dll native` và `dpwsockx.dll native` từ system32, không còn exception.
+- **Chưa kiểm thử:** một máy khác vào phòng, Windows ↔ Mac, chơi hết một trận.
+
+## 2026-11-26: Màn hình ngoài và F11
+
+- **Mở trên màn hình ngoài.** Mỗi lần chạy, launcher hỏi macOS danh sách màn hình (JXA `NSScreen`). Nếu có màn hình ngoài, chọn màn hình lớn nhất không phải màn chính và ghi vào `[ddraw]`: `windowed=true`, `fullscreen=false`, `border=false`, cùng `posX`/`posY`/`width`/`height` theo màn đó (cửa sổ không viền phủ kín màn). Không có màn hình ngoài thì quay về toàn màn hình trên màn chính.
+  - cnc-ddraw ghi đè ini khi thoát (`savesettings=1`) và ghi bằng CRLF, nên phải đổi `savesettings=0`, và hàm sửa ini bỏ `\r` trước khi xử lý.
+- **F11.** Trên Mac, F11 là phím tắt "Show Desktop" của macOS (thu nhỏ hết cửa sổ), nên game không nhận được phím.
+  - Hai cách: bấm **Fn+F11**, hoặc tắt phím tắt Show Desktop trong System Settings → Keyboard → Keyboard Shortcuts → Mission Control.
+  - App **không tự đổi cài đặt hệ thống**, vì đó là ngoài phạm vi project.

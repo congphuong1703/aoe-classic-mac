@@ -168,6 +168,7 @@ main() {
 
   trap cleanup EXIT
   aoe_rotate_logs "$AOE_LOG_DIR" 5
+  aoe_apply_screen "$AOE_GAME_DIR/ddraw.ini" "$(aoe_external_screen)"
   local exe
   exe=$(aoe_find_exe "$AOE_GAME_DIR") || fail "Thư mục game bị thiếu EMPIRESX.EXE: $AOE_GAME_DIR"
   cd "$AOE_GAME_DIR" || fail "Không mở được thư mục game."

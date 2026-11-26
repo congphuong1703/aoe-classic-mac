@@ -267,3 +267,49 @@ aoe_neutralize_local_dplay() {
     fi
   done
 }
+
+aoe_list_screens() {
+  /usr/bin/osascript -l JavaScript -e '
+ObjC.import("AppKit");
+var s = $.NSScreen.screens, main = s.objectAtIndex(0).frame, out = [];
+for (var i = 0; i < s.count; i++) {
+  var f = s.objectAtIndex(i).frame;
+  out.push([f.origin.x, main.size.height - (f.origin.y + f.size.height), f.size.width, f.size.height, i === 0 ? 1 : 0].join(" "));
+}
+out.join("\n");' 2>/dev/null
+}
+
+aoe_external_screen() {
+  "${AOE_SCREENS:-aoe_list_screens}" | awk '$5 == 0 { if ($3 * $4 > best) { best = $3 * $4; r = $1 " " $2 " " $3 " " $4 } } END { if (r == "") exit 1; print r }'
+}
+
+aoe_ini_set_ddraw() {
+  local ini="$1" key="$2" value="$3"
+  awk -v k="$key" -v v="$value" '
+    { sub(/\r$/, "") }
+    /^\[/ { if (in_dd && !done && v != "") { print k "=" v; done = 1 } in_dd = ($0 == "[ddraw]") }
+    in_dd && index($0, k "=") == 1 { if (!done && v != "") { print k "=" v; done = 1 } next }
+    { print }
+    END { if (in_dd && !done && v != "") print k "=" v }
+  ' "$ini" > "$ini.tmp" && mv "$ini.tmp" "$ini"
+}
+
+aoe_apply_screen() {
+  local ini="$1" rect="$2" x y w h
+  aoe_ini_set_ddraw "$ini" savesettings 0
+  if [ -n "$rect" ]; then
+    set -- $rect
+    x=$1 y=$2 w=$3 h=$4
+    aoe_ini_set_ddraw "$ini" windowed true
+    aoe_ini_set_ddraw "$ini" fullscreen false
+    aoe_ini_set_ddraw "$ini" border false
+    aoe_ini_set_ddraw "$ini" posX "$x"
+    aoe_ini_set_ddraw "$ini" posY "$y"
+    aoe_ini_set_ddraw "$ini" width "$w"
+    aoe_ini_set_ddraw "$ini" height "$h"
+  else
+    aoe_ini_set_ddraw "$ini" windowed true
+    aoe_ini_set_ddraw "$ini" fullscreen true
+    for k in border posX posY width height; do aoe_ini_set_ddraw "$ini" "$k" ""; done
+  fi
+}
