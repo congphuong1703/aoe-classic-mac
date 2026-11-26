@@ -1,6 +1,6 @@
 # AOE Classic for macOS: Phase 1, chơi đơn (Single Player)
 
-Ngày: 2026-11-26 · Trạng thái: chờ anh duyệt
+Ngày: 2026-11-26 · Trạng thái: chờ anh duyệt lần cuối
 
 ## 1. Mục đích
 
@@ -147,7 +147,7 @@ aoe/
 | Gameplay | Anh chơi, em ghi kết quả | Checklist: single player, campaign, random map, death match, scenario editor, AI, save/load, âm thanh + nhạc, phím tắt, chuột, fullscreen ↔ windowed, mọi độ phân giải, tốc độ game, chơi liền 30 phút |
 | Benchmark | `benchmark.sh` | Dung lượng (runtime, prefix, game, DMG), RAM/CPU trung bình và đỉnh (lấy mẫu `ps`), thời gian khởi động, tiến trình sau khi thoát. GPU đo được thì đo, không đo được thì ghi rõ "không đo" |
 
-| Không phụ thuộc máy dev | Em | Máy dev có Homebrew nên phải kiểm tra riêng:<br>• `otool -L` quét toàn bộ bundle, không được có đường dẫn `/opt/homebrew` hay `/usr/local`<br>• Chạy launcher với `env -i` và PATH tối thiểu<br>• Chạy thử trong một macOS user mới<br>Có Mac sạch thì test thêm trên đó. Không có thì ghi kết quả là "suy luận" |
+| Không phụ thuộc máy dev | Em | Máy dev có Homebrew nên phải kiểm tra riêng:<br>• `otool -L` quét toàn bộ bundle, không được có đường dẫn `/opt/homebrew` hay `/usr/local`<br>• Chạy launcher với `env -i` và PATH tối thiểu<br>• Chạy thử trong một macOS user mới<br>Anh không có Mac thứ hai, nên kết quả "chạy trên máy sạch" ghi là **suy luận** |
 
 Báo cáo tách rõ ba loại: **đo thật**, **suy luận**, **chưa đạt**.
 
@@ -160,20 +160,19 @@ Báo cáo tách rõ ba loại: **đo thật**, **suy luận**, **chưa đạt**.
 
 | Rủi ro | Xử lý |
 |---|---|
-| Bản game cần đĩa CD (nhạc CD audio, hoặc kiểm tra đĩa) | Xem bản của anh trước. Không patch exe. Nếu cần thì map thư mục hoặc ISO làm ổ CD trong Wine |
+| Game vẫn kiểm tra đĩa CD dù là bản cài sẵn | Không patch exe. Map chính thư mục game làm ổ CD trong Wine (`drive D:` type cdrom) |
 | Video intro không chạy khi bỏ GStreamer | Giữ GStreamer, hoặc chấp nhận bỏ intro nếu game vẫn chạy bình thường |
 | Rosetta bị thu hẹp từ macOS 28 | Ghi vào tài liệu, theo dõi. Hiện không có cách thay |
 | Dock hiện icon "wine" thay vì AOE | Lỗi giao diện, sửa sau (exec hoặc launcher Swift) |
 | Thư mục game có sẵn `ddraw.dll` khác (wrapper cũ) | Chỉ thay trong bản clone. File gốc đổi tên thành `ddraw.dll.orig`, thư mục gốc của anh không đụng tới |
-| Chữ trong game là tiếng Việt (bản Việt hóa) | Chỉnh locale của Wine cho hiển thị đúng. Không sửa file game |
-| Nhạc nền chỉ có dạng track CD | Wine trên Mac không phát được track CD từ thư mục hay ISO. Xử lý theo câu trả lời của anh (mục 15) |
+| Nhạc nền chỉ có dạng track CD | Wine trên Mac không phát được track CD từ thư mục hay ISO. Mặc định: **không thêm thư viện ngoài**, ghi nhạc nền "chưa đạt" trong báo cáo, đề xuất giải pháp để anh quyết sau. MIDI thì Wine phát được |
 
 ## 14. Để builder tự quyết
 
 Cách kiểm tra Rosetta và phiên bản macOS tối thiểu, chi tiết copy và validate thư mục game, số log giữ lại, giá trị `maxfps`, thứ tự bỏ thành phần, định dạng báo cáo benchmark.
 
-## 15. Câu hỏi đang chờ anh trả lời
+## 15. Câu trả lời của anh (2026-11-26)
 
-1. Bản game của anh đang ở dạng nào: thư mục đã cài sẵn chạy không cần đĩa, hay bộ cài / file ISO? Chữ trong game là tiếng Anh hay tiếng Việt?
-2. Nhạc nền (dạng track CD): bắt buộc có, hay không có cũng chấp nhận được?
-3. Có Mac thứ hai không cài Homebrew/Xcode để test DMG không?
+- Game: **thư mục đã cài sẵn**, chữ **tiếng Anh**. Không cần bước cài đặt trong Wine, không cần chỉnh locale.
+- **Không có Mac thứ hai**, nên test máy sạch theo mục 11 và ghi là suy luận.
+- Nhạc nền dạng track CD: anh chưa trả lời. Em quyết theo mục 13.
