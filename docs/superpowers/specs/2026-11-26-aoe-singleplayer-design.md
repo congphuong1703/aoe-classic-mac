@@ -173,5 +173,30 @@ Cách kiểm tra Rosetta và phiên bản macOS tối thiểu, chi tiết copy v
 ## 15. Câu trả lời của anh (2026-11-26)
 
 - Game: **thư mục đã cài sẵn**, chữ **tiếng Anh**. Không cần bước cài đặt trong Wine, không cần chỉnh locale.
+- Hiện anh **chưa có file game**. Em dùng bản dùng thử chính thức để làm và test POC (mục 16).
 - **Không có Mac thứ hai**, nên test máy sạch theo mục 11 và ghi là suy luận.
 - Nhạc nền dạng track CD: anh chưa trả lời. Em quyết theo mục 13.
+
+## 16. Bản game dùng cho POC: RoR Trial chính thức
+
+**Nguồn và checksum**
+- Bản dùng thử Microsoft phát miễn phí năm 1998.
+- Lấy từ archive.org, item `AgeofEmpiresTheRiseofRome_1020`, collection `classicpcgames`.
+- `msaoex.zip`: SHA-256 `95d4639a3039de28a72a96250d52670f42a1adace8f6b3cd21db29e6bcbd1b77`, khớp MD5 và SHA-1 do archive.org công bố.
+
+**Giải nén**
+- Bên trong là `MSAOEX.EXE`, một bộ cài tự giải nén chứa file CAB.
+- Em lấy file CAB ra rồi giải nén thẳng, không chạy bộ cài.
+- Kết quả: 46 file, 44 MB. Có `EMPIRESX.EXE`, `DATA2/*.DRS`, nhạc MIDI và 1 campaign.
+
+**Registry game đọc**
+- `HKLM\SOFTWARE\Microsoft\Microsoft Games\Age of Empires Expansion Trial\1.00`, gồm `AppPath`, `InstallDirectory`, `InstallType`, `Version`, `CDPath`.
+- Bản đầy đủ dùng key khác (`…\Age of Empires Expansion\1.00`). Launcher phải dò key theo bản game được nhập.
+
+**Giới hạn**
+- Bản dùng thử chỉ có một phần nội dung, đủ để chứng minh kỹ thuật: đồ họa, âm thanh, chuột/phím, save/load, AI.
+- Muốn chơi thật với bạn bè thì anh cần **bản RoR 1.0a đầy đủ, hợp lệ**. Em không tải bản đầy đủ vì có bản quyền và không được phát miễn phí.
+
+**Lưu ý cho phase multiplayer**
+- Bộ cài dùng thử có kèm `dplay60a.exe` (DirectPlay 6.0a chính hãng).
+- Đây là nguồn hợp lệ để lấy DLL DirectPlay ngay trên máy người dùng, không đóng gói vào DMG.
