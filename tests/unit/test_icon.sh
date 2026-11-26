@@ -5,7 +5,7 @@ ROOT="$HERE/../.."
 GAME="${AOE_ICON_TEST_GAME:-$HOME/Library/Application Support/AOE Classic/game}"
 
 probe() {
-  python3 -I - "$ROOT/scripts" "$1" "$2" <<'PY'
+  python3 -I -B - "$ROOT/scripts" "$1" "$2" <<'PY'
 import sys
 sys.path.insert(0, sys.argv[1])
 import game_icon
