@@ -404,4 +404,58 @@ test_apply_screen_disables_savesettings() {
   assert_eq "savesettings=0" "$(grep '^savesettings=' d.ini)" "launcher owns window placement"
 }
 
+fake_hotkeys() {
+  local mode="$1" k on=""
+  shift
+  for k in "$@"; do
+    case "$mode" in
+      off) grep -vx "$k" "$T/hk-on" > "$T/hk-tmp"; mv "$T/hk-tmp" "$T/hk-on" ;;
+      on) grep -qx "$k" "$T/hk-on" || echo "$k" >> "$T/hk-on" ;;
+    esac
+    grep -qx "$k" "$T/hk-on" && on="$on $k"
+  done
+  echo "$mode $*" >> "$T/hk-calls"
+  printf '%s' "${on# }"
+}
+
+test_disable_hotkeys_records_and_turns_off_show_desktop() {
+  printf '36\n37\n' > "$T/hk-on"
+  AOE_HOTKEYS=fake_hotkeys aoe_disable_hotkeys "$T/hk-state"
+  assert_eq 0 "$?" "status"
+  assert_eq "36 37" "$(cat "$T/hk-state")" "recorded what was on"
+  assert_eq "" "$(cat "$T/hk-on")" "show desktop off while playing"
+}
+
+test_restore_hotkeys_reenables_only_what_aoe_disabled() {
+  printf '37\n' > "$T/hk-on"
+  AOE_HOTKEYS=fake_hotkeys aoe_disable_hotkeys "$T/hk-state"
+  AOE_HOTKEYS=fake_hotkeys aoe_restore_hotkeys "$T/hk-state"
+  assert_eq 0 "$?" "status"
+  assert_eq "37" "$(cat "$T/hk-on")" "user-disabled 36 stays off"
+  assert_fail test -e "$T/hk-state"
+}
+
+test_restore_hotkeys_noop_without_state() {
+  printf '36\n' > "$T/hk-on"
+  : > "$T/hk-calls"
+  AOE_HOTKEYS=fake_hotkeys aoe_restore_hotkeys "$T/none"
+  assert_eq 0 "$?" "status"
+  assert_eq "" "$(cat "$T/hk-calls")" "no hotkey call"
+}
+
+test_disable_hotkeys_keeps_state_left_by_crash() {
+  : > "$T/hk-on"
+  printf '36 37' > "$T/hk-state"
+  AOE_HOTKEYS=fake_hotkeys aoe_disable_hotkeys "$T/hk-state"
+  AOE_HOTKEYS=fake_hotkeys aoe_restore_hotkeys "$T/hk-state"
+  assert_eq "36 37" "$(sort "$T/hk-on" | tr '\n' ' ' | sed 's/ $//')" "hotkeys from a crashed run re-enabled"
+}
+
+test_disable_hotkeys_nothing_on_writes_no_state() {
+  : > "$T/hk-on"
+  AOE_HOTKEYS=fake_hotkeys aoe_disable_hotkeys "$T/hk-state"
+  assert_eq 0 "$?" "status"
+  assert_fail test -e "$T/hk-state"
+}
+
 run_tests

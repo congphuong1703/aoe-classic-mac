@@ -35,7 +35,8 @@ MẸO
 - Có màn hình ngoài: game tự mở trên màn hình ngoài.
 - Option + Enter: chuyển cửa sổ / toàn màn hình.
 - Ctrl + Tab: thả chuột ra khỏi game.
-- F11 trên Mac là "Show Desktop": bấm Fn + F11 để dùng trong game.
+- F11 dùng thẳng trong game: lúc đang chơi, app tạm tắt phím "Show Desktop"
+  của macOS, thoát game là bật lại. MacBook có Touch Bar: giữ fn để hiện F11.
 
 
 GỠ CÀI ĐẶT

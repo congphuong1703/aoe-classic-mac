@@ -118,6 +118,7 @@ setup_multiplayer_if_needed() {
 }
 
 cleanup() {
+  aoe_restore_hotkeys "$AOE_SUPPORT_DIR/.hotkeys-off"
   WINEPREFIX="$AOE_PREFIX" "$WINESERVER" -k >/dev/null 2>&1
 }
 
@@ -142,6 +143,7 @@ main() {
   local exe
   exe=$(aoe_find_exe "$AOE_GAME_DIR") || fail "Thư mục game bị thiếu EMPIRESX.EXE: $AOE_GAME_DIR"
   cd "$AOE_GAME_DIR" || fail "Không mở được thư mục game."
+  aoe_disable_hotkeys "$AOE_SUPPORT_DIR/.hotkeys-off"
   "$WINE" "$GAME_WINDIR$exe" > "$AOE_LOG_DIR/run-$(date +%Y%m%d-%H%M%S).log" 2>&1
 }
 

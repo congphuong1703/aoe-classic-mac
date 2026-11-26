@@ -168,3 +168,13 @@ Ghi lại các quyết định kỹ thuật: nguyên nhân và dữ liệu đo �
   - Người nhận tải về sẽ gặp cảnh báo, phải vào Privacy & Security → **Open Anyway**. Đã ghi trong hướng dẫn.
   - Muốn mở không cảnh báo thì cần tài khoản Apple Developer trả phí để có Developer ID, sau đó chạy `package.sh --sign`, rồi notarize.
 - License: kèm `Resources/licenses/` gồm LGPL và LICENSE của Wine, MIT của cnc-ddraw, và `SOURCES.md` có link mã nguồn đúng tag. Không kèm file game hay DLL Microsoft.
+
+## 2026-11-26: F11 trong game
+
+- **Nguyên nhân:** macOS gán F11 cho "Show Desktop" (symbolic hotkey 36 và 37). WindowServer bắt phím trước Wine, nên game không bao giờ nhận được F11. Trên máy anh, 36 và 37 đang bật (`CGSIsSymbolicHotKeyEnabled`). Máy có Touch Bar (Mac14,7) và bàn phím rời (keydous). Cách "Fn + F11" không dùng được.
+- **Cách sửa:** trước khi chạy game, launcher gọi `CGSSetSymbolicHotKeyEnabled(36/37, false)` qua JXA, ghi lại phím nào đã tắt vào `.hotkeys-off`, rồi bật lại trong `cleanup` (EXIT trap).
+- **Phạm vi thay đổi:**
+  - Chỉ có hiệu lực trong phiên đăng nhập. Đã đo: `com.apple.symbolichotkeys.plist` không đổi (cùng mtime và size sau khi tắt).
+  - Phím tắt mà người dùng đã tự tắt sẵn thì không bị bật lên lúc thoát.
+  - Nếu launcher bị kill -9, lần mở sau sẽ gộp trạng thái cũ và vẫn bật lại khi thoát. Đăng xuất cũng khôi phục.
+- **Chưa đo:** chưa thử bấm F11 trong game thật sau khi sửa.

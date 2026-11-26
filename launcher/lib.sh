@@ -283,6 +283,43 @@ aoe_external_screen() {
   "${AOE_SCREENS:-aoe_list_screens}" | awk '$5 == 0 { if ($3 * $4 > best) { best = $3 * $4; r = $1 " " $2 " " $3 " " $4 } } END { if (r == "") exit 1; print r }'
 }
 
+# macOS binds F11 to Show Desktop (symbolic hotkeys 36/37), which swallows the game's F11.
+# CGSSetSymbolicHotKeyEnabled is per login session and never written to preferences.
+AOE_SHOW_DESKTOP_HOTKEYS="36 37"
+
+aoe_hotkeys() {
+  /usr/bin/osascript -l JavaScript -e '
+ObjC.import("Cocoa");
+ObjC.bindFunction("CGSIsSymbolicHotKeyEnabled", ["bool", ["int"]]);
+ObjC.bindFunction("CGSSetSymbolicHotKeyEnabled", ["int", ["int", "bool"]]);
+function run(argv) {
+  var mode = argv.shift(), on = [];
+  argv.forEach(function (s) {
+    var k = parseInt(s, 10);
+    if (mode === "off" || mode === "on") $.CGSSetSymbolicHotKeyEnabled(k, mode === "on");
+    if ($.CGSIsSymbolicHotKeyEnabled(k)) on.push(k);
+  });
+  return on.join(" ");
+}' "$@" 2>/dev/null
+}
+
+aoe_disable_hotkeys() {
+  local state="$1" on
+  on=$("${AOE_HOTKEYS:-aoe_hotkeys}" get $AOE_SHOW_DESKTOP_HOTKEYS)
+  [ -f "$state" ] && on="$(cat "$state") $on"
+  on=$(printf '%s\n' $on | sort -un | paste -sd' ' -)
+  [ -n "$on" ] || return 0
+  printf '%s' "$on" > "$state" || return 1
+  "${AOE_HOTKEYS:-aoe_hotkeys}" off $on >/dev/null
+}
+
+aoe_restore_hotkeys() {
+  local state="$1"
+  [ -f "$state" ] || return 0
+  "${AOE_HOTKEYS:-aoe_hotkeys}" on $(cat "$state") >/dev/null
+  rm -f "$state"
+}
+
 aoe_ini_set_ddraw() {
   local ini="$1" key="$2" value="$3"
   awk -v k="$key" -v v="$value" '
