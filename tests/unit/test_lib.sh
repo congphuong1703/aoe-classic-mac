@@ -140,4 +140,77 @@ test_link_saves_idempotent() {
   assert_ok test -f "$T/saves/b.gam"
 }
 
+make_dplay_redist() {
+  python3 -I - "$1" <<'PY'
+import sys
+open(sys.argv[1], "wb").write(b"MZ sfx stub")
+PY
+}
+
+fake_cab_extract() {
+  mkdir -p "$2"
+  local f
+  for f in DPLAYX.DLL DPWSOCKX.DLL DPMODEMX.DLL DPLAYSVR.EXE LICENSE.TXT; do printf 'ms %s' "$f" > "$2/$f"; done
+}
+
+test_install_dplay_copies_native_files() {
+  make_game g
+  : > g/dplay60a.exe
+  mkdir -p pfx/drive_c/windows/syswow64
+  printf 'Wine builtin DLL' > pfx/drive_c/windows/syswow64/dpwsockx.dll
+  AOE_DPLAY_EXTRACT=fake_cab_extract aoe_install_dplay g pfx
+  assert_eq 0 "$?" "install status"
+  assert_eq "ms DPWSOCKX.DLL" "$(cat pfx/drive_c/windows/syswow64/dpwsockx.dll)" "dpwsockx replaced"
+  assert_eq "ms DPLAYX.DLL" "$(cat pfx/drive_c/windows/syswow64/dplayx.dll)" "dplayx"
+  assert_eq "ms DPMODEMX.DLL" "$(cat pfx/drive_c/windows/syswow64/dpmodemx.dll)" "dpmodemx"
+  assert_eq "ms DPLAYSVR.EXE" "$(cat pfx/drive_c/windows/syswow64/dplaysvr.exe)" "dplaysvr"
+  assert_ok aoe_has_native_dplay pfx
+}
+
+test_install_dplay_finds_any_case() {
+  make_game g
+  : > g/DPLAY60A.EXE
+  mkdir -p pfx/drive_c/windows/syswow64
+  AOE_DPLAY_EXTRACT=fake_cab_extract aoe_install_dplay g pfx
+  assert_eq 0 "$?" "upper-case installer found"
+}
+
+test_install_dplay_missing_redist() {
+  make_game g
+  mkdir -p pfx/drive_c/windows/syswow64
+  aoe_install_dplay g pfx
+  assert_eq 2 "$?" "no dplay60a.exe -> 2"
+  assert_fail aoe_has_native_dplay pfx
+}
+
+test_has_native_dplay_rejects_builtin() {
+  mkdir -p pfx/drive_c/windows/syswow64
+  printf 'xx Wine builtin DLL xx' > pfx/drive_c/windows/syswow64/dpwsockx.dll
+  assert_fail aoe_has_native_dplay pfx
+}
+
+test_dplay_reg_scoped_to_game() {
+  local reg
+  reg=$(aoe_dplay_reg)
+  assert_ok grep -qF 'AppDefaults\EMPIRESX.EXE\DllOverrides]' <<<"$reg"
+  assert_ok grep -qF '"dplayx"="native,builtin"' <<<"$reg"
+  assert_ok grep -qF '"dpwsockx"="native,builtin"' <<<"$reg"
+  assert_ok grep -qF '"dpmodemx"="native,builtin"' <<<"$reg"
+  assert_ok grep -qF 'AppDefaults\dplaysvr.exe\DllOverrides]' <<<"$reg"
+  assert_fail grep -qF '[HKEY_CURRENT_USER\Software\Wine\DllOverrides]' <<<"$reg"
+}
+
+test_mp_defaults_reg() {
+  local reg
+  reg=$(aoe_mp_reg trial 'Tên "Anh"\x')
+  assert_ok grep -qF '[HKEY_CURRENT_USER\Software\Microsoft\Microsoft Games\Age of Empires Expansion Trial\1.00]' <<<"$reg"
+  assert_ok grep -qF '"Default Age Of Empires Multiplayer Service"="Internet TCP/IP Connection For DirectPlay"' <<<"$reg"
+  assert_ok grep -qF '"Default Age Of Empires Player Name"="Tên Anhx"' <<<"$reg"
+}
+
+test_cab_extract_real_carver() {
+  printf 'junkMSCF\0\0\0\0' > fake.exe
+  assert_fail aoe_dplay_cab_extract fake.exe out
+}
+
 run_tests

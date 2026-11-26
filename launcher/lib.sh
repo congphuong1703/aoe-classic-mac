@@ -38,10 +38,7 @@ aoe_detect_variant() {
 
 aoe_game_reg() {
   local key
-  case "$1" in
-    trial) key='Age of Empires Expansion Trial' ;;
-    *) key='Age of Empires Expansion' ;;
-  esac
+  key=$(aoe_variant_key "$1")
   local p="${2//\\/\\\\}"
   printf 'REGEDIT4\n\n'
   printf '[HKEY_LOCAL_MACHINE\\Software\\Wow6432Node\\Microsoft\\Microsoft Games\\%s\\1.00]\n' "$key"
@@ -106,4 +103,72 @@ aoe_link_saves() {
     cp -R "$game/savegame/." "$saves/" && rm -rf "$game/savegame" || return 1
   fi
   ln -sfn "$saves" "$game/savegame"
+}
+
+AOE_LIB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+AOE_DPLAY_FILES="dplayx.dll dpwsockx.dll dpmodemx.dll dplaysvr.exe"
+
+aoe_find_file_ci() {
+  local f want
+  want=$(printf '%s' "$2" | tr '[:upper:]' '[:lower:]')
+  for f in "$1"/*; do
+    [ "$(basename "$f" | tr '[:upper:]' '[:lower:]')" = "$want" ] && { printf '%s\n' "$f"; return 0; }
+  done
+  return 1
+}
+
+aoe_dplay_cab_extract() {
+  local cab
+  cab="$(mktemp -d)/dplay.cab"
+  /usr/bin/python3 -I "$AOE_LIB_DIR/tools/carve_cab.py" "$1" "$cab" || { rm -rf "$(dirname "$cab")"; return 1; }
+  mkdir -p "$2" && /usr/bin/bsdtar -xf "$cab" -C "$2"
+  local rc=$?
+  rm -rf "$(dirname "$cab")"
+  return "$rc"
+}
+
+aoe_has_native_dplay() {
+  local f="$1/drive_c/windows/syswow64/dpwsockx.dll"
+  [ -f "$f" ] && ! grep -aqF 'Wine builtin DLL' "$f"
+}
+
+aoe_install_dplay() {
+  local game="$1" prefix="$2" redist work f src
+  redist=$(aoe_find_file_ci "$game" dplay60a.exe) || redist=$(aoe_find_file_ci "$game" dplay61a.exe) || return 2
+  work=$(mktemp -d)
+  "${AOE_DPLAY_EXTRACT:-aoe_dplay_cab_extract}" "$redist" "$work/x" || { rm -rf "$work"; return 1; }
+  for f in $AOE_DPLAY_FILES; do
+    src=$(aoe_find_file_ci "$work/x" "$f") || { rm -rf "$work"; return 1; }
+    cp "$src" "$prefix/drive_c/windows/syswow64/$f" || { rm -rf "$work"; return 1; }
+  done
+  rm -rf "$work"
+}
+
+aoe_dplay_reg() {
+  local exe f
+  printf 'REGEDIT4\n\n'
+  for exe in EMPIRESX.EXE Empires.exe dplaysvr.exe; do
+    printf '[HKEY_CURRENT_USER\\Software\\Wine\\AppDefaults\\%s\\DllOverrides]\n' "$exe"
+    for f in $AOE_DPLAY_FILES; do
+      case "$f" in *.dll) printf '"%s"="native,builtin"\n' "${f%.dll}" ;; esac
+    done
+    printf '\n'
+  done
+}
+
+aoe_variant_key() {
+  case "$1" in
+    trial) echo 'Age of Empires Expansion Trial' ;;
+    *) echo 'Age of Empires Expansion' ;;
+  esac
+}
+
+aoe_mp_reg() {
+  local key name
+  key=$(aoe_variant_key "$1")
+  name=$(printf '%s' "$2" | tr -d '"\\')
+  printf 'REGEDIT4\n\n'
+  printf '[HKEY_CURRENT_USER\\Software\\Microsoft\\Microsoft Games\\%s\\1.00]\n' "$key"
+  printf '"Default Age Of Empires Multiplayer Service"="Internet TCP/IP Connection For DirectPlay"\n'
+  printf '"Default Age Of Empires Player Name"="%s"\n\n' "$name"
 }

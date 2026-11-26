@@ -16,7 +16,7 @@ curl -fsSL --retry 3 -o "$WORK/msaoex.zip" "$URL"
 aoe_verify_sha256 "$WORK/msaoex.zip" "$SHA" || { echo "checksum mismatch" >&2; exit 1; }
 mkdir "$WORK/zip"
 /usr/bin/unzip -q "$WORK/msaoex.zip" -d "$WORK/zip"
-python3 -I "$HERE/carve_cab.py" "$WORK/zip/msaoex.exe" "$WORK/game.cab"
+python3 -I "$HERE/../../launcher/tools/carve_cab.py" "$WORK/zip/msaoex.exe" "$WORK/game.cab"
 mkdir -p "$DEST"
 /usr/bin/bsdtar -xf "$WORK/game.cab" -C "$DEST"
 # The CAB stores 8.3 names; the trial installer renames them to these long names.

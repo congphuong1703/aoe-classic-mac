@@ -80,6 +80,26 @@ init_prefix_if_needed() {
   touch "$AOE_PREFIX/.aoe-ready"
 }
 
+setup_multiplayer_if_needed() {
+  [ -f "$AOE_PREFIX/.aoe-mp-ready" ] && return 0
+  local log="$AOE_LOG_DIR/setup-mp-$(date +%Y%m%d-%H%M%S).log" variant
+  variant=$(aoe_detect_variant "$AOE_GAME_DIR") || return 0
+  aoe_install_dplay "$AOE_GAME_DIR" "$AOE_PREFIX" > "$log" 2>&1
+  case $? in
+    0) ;;
+    2) echo "dplay60a.exe not in game folder; LAN hosting unavailable" >> "$log"; return 0 ;;
+    *) alert "Không cài được DirectPlay, chơi LAN có thể không được. Xem log: $log"; return 0 ;;
+  esac
+  {
+    aoe_dplay_reg > "$AOE_PREFIX/aoe-dplay.reg" &&
+      aoe_mp_reg "$variant" "$(id -F 2>/dev/null || id -un)" > "$AOE_PREFIX/aoe-mp.reg" &&
+      "$WINE" regedit /S "$(to_windows_path "$AOE_PREFIX/aoe-dplay.reg")" &&
+      "$WINE" regedit /S "$(to_windows_path "$AOE_PREFIX/aoe-mp.reg")" &&
+      "$WINESERVER" -w
+  } >> "$log" 2>&1 || { alert "Không ghi được cấu hình LAN. Xem log: $log"; return 0; }
+  touch "$AOE_PREFIX/.aoe-mp-ready"
+}
+
 cleanup() {
   WINEPREFIX="$AOE_PREFIX" "$WINESERVER" -k >/dev/null 2>&1
 }
@@ -97,6 +117,7 @@ main() {
 
   import_game_if_needed
   init_prefix_if_needed
+  setup_multiplayer_if_needed
 
   trap cleanup EXIT
   aoe_rotate_logs "$AOE_LOG_DIR" 5

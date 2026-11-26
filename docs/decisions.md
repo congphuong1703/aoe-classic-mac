@@ -52,3 +52,18 @@ Ghi lại các quyết định kỹ thuật: nguyên nhân và dữ liệu đo �
   - sau khi thoát không còn tiến trình Wine nào.
 - Quét `otool -L` cả bundle: chỉ có `libSDL2-2.0.0.dylib`, và chỉ có install-name (ID) của chính nó trỏ về `/opt/local/lib`. ID đó không ảnh hưởng khi dylib được nạp, nên không phụ thuộc gì vào máy. Không có tham chiếu nào tới `/opt/homebrew` hay `/usr/local`.
 - Chưa test trên Mac sạch vì anh không có máy thứ hai. Việc "chạy được trên máy không có Homebrew" hiện là **suy luận**, dựa trên `otool` và lần chạy `env -i`.
+
+## 2026-11-26: LAN — DirectPlay chính hãng từ dplay60a.exe
+
+- **Nguyên nhân lỗi "Unable to create game".**
+  - Dù prefix đã có registry Service Providers ở cả hai nhánh 64-bit và Wow6432Node, `dpwsockx` builtin của Wine vẫn báo `DP_InitializeDPSP DPERR_UNAVAILABLE`.
+  - Mã nguồn Wine ghi thẳng: `session creation is not yet supported`.
+- **Giải pháp.** Dùng DirectPlay 6.0a của Microsoft, có sẵn trong thư mục game (`dplay60a.exe`).
+  - Lấy file CAB nằm trong `dplay60a.exe` bằng `tools/carve_cab.py`, giải nén bằng `bsdtar`. Không chạy bộ cài.
+  - Chép `dplayx.dll`, `dpwsockx.dll`, `dpmodemx.dll`, `dplaysvr.exe` vào `syswow64` của prefix.
+  - Override `native,builtin` chỉ áp cho `EMPIRESX.EXE`, `Empires.exe` và `dplaysvr.exe` (AppDefaults), không áp toàn cục.
+- **Pháp lý.** `LICENSE.TXT` của redist cho phép dùng "in conjunction with the application for which its use is intended". Launcher lấy DLL từ chính bản game người dùng nhập vào, không đóng gói DLL Microsoft vào app/DMG, nên khớp yêu cầu §9 của spec.
+- **Mặc định multiplayer.** Ghi `Default Age Of Empires Multiplayer Service` = `Internet TCP/IP Connection For DirectPlay` (đây chính là kiểu kết nối LAN), tên người chơi lấy từ tên tài khoản macOS. Tất cả vào `HKCU\Software\Microsoft\Microsoft Games\<variant>\1.00`, cùng key game tự ghi cài đặt.
+- **Đo thật.** Sau khi cài, log game có `DPLAYX.dll … native`, lỗi `no service providers` / `DPERR_UNAVAILABLE` không còn, smoke test đạt.
+- **Chưa kiểm thử:** tạo phòng thật, Windows ↔ Mac, nhiều máy Mac. Multiplayer vẫn **CHƯA HOÀN THÀNH** cho tới khi có kết quả test thật.
+- Tham khảo: DucLong06/aoe-linux (MIT) dùng cùng cách và báo LAN chạy được trên Linux.
