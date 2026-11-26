@@ -1,1 +1,4 @@
 # Paths under Contents/Resources/wine removed from the app. One per line.
+# AoE never loads .NET or the HTML engine; mscoree/mshtml are disabled in aoe.reg.
+share/wine/mono
+share/wine/gecko

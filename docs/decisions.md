@@ -157,3 +157,14 @@ Ghi lại các quyết định kỹ thuật: nguyên nhân và dữ liệu đo �
   - Đã vá `Info.plist` nhúng trong loader `x86_64-unix/wine` (`CFBundleName` = "AOE Classic"), cùng kích thước, ký lại ad-hoc, smoke đạt.
   - NSRunningApplication vẫn báo `localizedName = wine`, vì macOS lấy tên từ **tên file thực thi**. Mà ntdll luôn `exec` lại `<ntdll_dir>/wine` (`wineloader = build_path(ntdll_dir, "wine")`), nên không đổi được bằng symlink hay wrapper.
   - Muốn hiện "AOE Classic" thì phải build Wine với tên loader khác, hoặc launcher Swift tự host. Để sau. Bản vá plist vẫn giữ vì vô hại: thanh menu "Hide/Quit AOE Classic" dùng `CFBundleName`.
+
+## 2026-11-26: Đóng gói DMG (đo thật)
+
+- Bỏ `share/wine/mono` (87 MB) và `share/wine/gecko` (207 MB). App giảm từ 668 MB xuống **373 MB**. Smoke test với bản full vẫn đạt.
+- `dist/AOE.dmg`: **100 MB** (APFS, nén ULMO), gồm app, symlink Applications và "Hướng dẫn cài đặt.txt".
+- Mount DMG ở chế độ chỉ đọc rồi chạy app ngay trong đó: smoke đạt. `codesign --verify --deep --strict` đạt.
+- **Gatekeeper.** Chưa có Developer ID Application (máy chỉ có chứng chỉ "Apple Development"), nên:
+  - App chỉ ký ad-hoc, `spctl` báo **rejected**.
+  - Người nhận tải về sẽ gặp cảnh báo, phải vào Privacy & Security → **Open Anyway**. Đã ghi trong hướng dẫn.
+  - Muốn mở không cảnh báo thì cần tài khoản Apple Developer trả phí để có Developer ID, sau đó chạy `package.sh --sign`, rồi notarize.
+- License: kèm `Resources/licenses/` gồm LGPL và LICENSE của Wine, MIT của cnc-ddraw, và `SOURCES.md` có link mã nguồn đúng tag. Không kèm file game hay DLL Microsoft.

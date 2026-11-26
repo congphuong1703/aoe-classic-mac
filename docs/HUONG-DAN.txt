@@ -1,0 +1,53 @@
+AOE CLASSIC CHO MAC
+===================
+
+Chạy Age of Empires: Rise of Rome (bản Windows) trên MacBook chip Apple (M1–M5).
+App KHÔNG kèm game. Bạn cần có thư mục game của riêng mình (có file Empiresx.exe).
+
+
+CÀI ĐẶT
+-------
+1. Kéo "AOE Classic" vào thư mục Applications (biểu tượng bên cạnh).
+2. Chép thư mục game Age of Empires vào Downloads, Desktop, Documents
+   hoặc thư mục Games trong thư mục người dùng.
+3. Mở "AOE Classic" từ Launchpad.
+
+Lần đầu mở, macOS sẽ báo app "chưa được xác minh" (vì app chưa ký
+bằng tài khoản Apple Developer). Cách mở:
+   - Vào System Settings → Privacy & Security
+   - Kéo xuống, bấm "Open Anyway" ở dòng AOE Classic
+   - Mở lại app, bấm "Open"
+Nếu máy chưa có Rosetta 2, app sẽ hỏi cài (cần Internet lần đầu).
+
+Lần đầu khởi động mất khoảng 30–60 giây. Các lần sau vào thẳng game.
+
+
+CHƠI LAN
+--------
+- Multiplayer → chọn "Internet TCP/IP Connection For DirectPlay" → OK.
+- Một máy bấm Create, các máy khác bấm Show Games (để trống IP để tự tìm).
+- Khi macOS hỏi cho phép kết nối mạng / mạng cục bộ: bấm Allow.
+- Mọi máy phải dùng CÙNG MỘT bản game.
+
+
+MẸO
+---
+- Có màn hình ngoài: game tự mở trên màn hình ngoài.
+- Option + Enter: chuyển cửa sổ / toàn màn hình.
+- Ctrl + Tab: thả chuột ra khỏi game.
+- F11 trên Mac là "Show Desktop": bấm Fn + F11 để dùng trong game.
+
+
+GỠ CÀI ĐẶT
+----------
+Xoá 2 chỗ:
+   /Applications/AOE Classic.app
+   ~/Library/Application Support/AOE Classic
+(Save game nằm trong thư mục thứ hai, sao lưu trước nếu cần.)
+
+
+GAME BỊ TREO
+------------
+Mở Terminal, chạy:
+   "/Applications/AOE Classic.app/Contents/Resources/wine/bin/wineserver" -k
+Log nằm ở: ~/Library/Application Support/AOE Classic/logs
