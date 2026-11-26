@@ -33,7 +33,7 @@ Ghi lại các quyết định kỹ thuật: nguyên nhân và dữ liệu đo �
 - **Tên file trong bản trial.** CAB của bộ cài trial lưu tên 8.3 (`LANGUA~1.DLL`, `FIRSTP~1.CPX`, `MULTIP~1.SCX`), còn bộ cài đổi sang tên dài khi cài. Nếu thiếu `languagex.dll` thì game hiện hộp thoại trống ("Unable to find the language specific dll") rồi dừng. `tests/fixtures/fetch-trial.sh` làm lại bước đổi tên đó. Bản full đã cài sẵn thì có sẵn tên dài.
 - **Kết quả chạy.**
   - `DDRAW.dll` nạp bản native (cnc-ddraw), qua override AppDefaults.
-  - Game mở toàn màn hình 1440x900, vào được menu. Anh xác nhận và đã bấm tới Multiplayer.
+  - Game mở toàn màn hình 1440x900. Anh thấy hộp thoại lỗi TCP/IP bên dưới, nghĩa là game đã chạy tới phần giao diện. Màn hình menu chính chưa được xác nhận bằng ảnh chụp, vì terminal chưa có quyền Screen Recording.
   - Lỗi `NtUserChangeDisplaySettings … returned -2` không gây hỏng: cnc-ddraw tự lo việc đổi chế độ màn hình.
 - **Multiplayer (đã biết trước, để phase sau).**
   - Create TCP/IP game báo "Unable to create game… connect to the internet".
