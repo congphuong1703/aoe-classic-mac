@@ -58,9 +58,17 @@ pick_from_candidates() {
 }
 
 autodetect_game() {
-  local found count IFS=$'\n'
+  local found full count IFS=$'\n' d
   found=$(aoe_find_game_candidates)
   [ -n "$found" ] || return 1
+  full=""
+  for d in $found; do [ "$(aoe_detect_variant "$d")" = full ] && full="$full$d"$'\n'; done
+  full="${full%$'\n'}"
+  if [ -n "$full" ] && [ "$(printf '%s\n' "$full" | grep -c .)" -eq 1 ]; then
+    printf '%s' "$full"
+    return 0
+  fi
+  [ -n "$full" ] && found="$full"
   count=$(printf '%s\n' "$found" | grep -c .)
   if [ "$count" -eq 1 ]; then
     confirm_found_game "$found" && printf '%s' "$found"

@@ -95,3 +95,26 @@ Ghi lại các quyết định kỹ thuật: nguyên nhân và dữ liệu đo �
   - `dplayx.dll` nạp từ **thư mục game** (bản EGO, khác bản MS 6.0a ở syswow64) vì Windows ưu tiên thư mục của exe. Bản MS 6.0a trong `Dplay60a.exe` trùng SHA-256 với bản trong trial.
 - **Chưa xác minh:** menu và gameplay của bản EGO (cần anh nhìn màn hình), Random Map, AI, 8 người, LAN với máy Windows.
 - **Chuyển từ trial sang full.** Khi đang dùng trial mà tìm thấy bản full, app hỏi "Chuyển sang bản đầy đủ?". Bản cũ đổi tên thành `game-old-<thời điểm>`, không xóa. Save nằm trong `saves/` nên dùng chung.
+
+## 2026-11-26: Bỏ bản trial, mặc định bản full
+
+- Theo yêu cầu của anh, đã xóa bản trial ở `~/Games/AoE RoR Trial`, bản đã nhập trong `AOE Classic/game` và prefix cũ. Không có save nào nên không mất dữ liệu.
+- Lần đầu mở app: nếu tìm thấy đúng 1 bản full thì **dùng luôn, không hỏi**. Chỉ hỏi khi có nhiều bản full, hoặc chỉ có bản trial.
+
+## 2026-11-26: CPU 100% — đã điều tra, CHƯA sửa được
+
+Đo thật trên M2 với bản full EGO, đứng yên ở menu, đo bằng CPU time trong 15 giây, mỗi cấu hình 3 lần:
+- Bản gốc: 97–98% một nhân.
+- Nguyên nhân (theo relay trace): luồng game gọi `PeekMessageA(PM_REMOVE)` liên tục, khoảng 16 nghìn lần/giây, từ `0x418164` trong exe. Hàng đợi rỗng thì quay lại gọi ngay. Đây là vòng lặp bận của chính game, Windows cũng 100% một nhân.
+- Đã thử, **không** giảm được:
+  - `maxgameticks=60` / `30`: vẫn khoảng 82–84%. Hướng này còn đụng tới tốc độ game, nên loại.
+  - `limiter_type=4`: 84%.
+  - `singlecpu=false`: 94%.
+- Đã thử vá cnc-ddraw v7.1.0.0 thêm `idle_sleep`: khi `PeekMessageA` rỗng thì `Sleep(1)`. Build bằng llvm-mingw 20261117 (SHA-256 đã xác minh).
+  - Đo 1 lần ra 51%, nhưng lặp lại 3 lần thì 95–97%, tức là **không có tác dụng**.
+  - Relay cho thấy `Sleep` không hề được gọi: cnc-ddraw **không vá IAT của exe** trên bản EGO này. Lần dò module chỉ so tên DLL rồi bỏ qua, không có `VirtualProtect`. Nhiều khả năng do exe bị EGO sửa (section `WE_COD`/`.Silvana`, import thêm ExWE/EGOPlay).
+  - Patch nằm ở `scratchpad/cnc-ddraw-idle-sleep.patch`, **không** đưa vào app.
+- **Hướng tiếp theo**, mỗi hướng cần anh đồng ý:
+  1. Tìm hiểu vì sao hook không gắn vào exe EGO, rồi sửa trong cnc-ddraw.
+  2. Thêm một DLL proxy nhỏ, tự viết, chỉ bọc `PeekMessageA` để nhường CPU khi hàng đợi rỗng. Không sửa exe, không đổi thời gian game.
+  3. Chấp nhận 100% một nhân như trên Windows. App vẫn chạy được, chỉ tốn pin hơn.
