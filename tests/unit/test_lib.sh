@@ -346,4 +346,13 @@ test_neutralize_local_dplay_idempotent() {
   assert_fail test -e g/dplayx.dll
 }
 
+test_dplay_reg_removes_modem_and_serial_providers() {
+  local reg
+  reg=$(aoe_dplay_reg)
+  assert_ok grep -qF '[-HKEY_LOCAL_MACHINE\Software\Wow6432Node\Microsoft\DirectPlay\Service Providers\Modem Connection For DirectPlay]' <<<"$reg"
+  assert_ok grep -qF '[-HKEY_LOCAL_MACHINE\Software\Wow6432Node\Microsoft\DirectPlay\Service Providers\Serial Connection For DirectPlay]' <<<"$reg"
+  assert_ok grep -qF '[-HKEY_LOCAL_MACHINE\Software\Microsoft\DirectPlay\Service Providers\Modem Connection For DirectPlay]' <<<"$reg"
+  assert_fail grep -qF 'Internet TCP/IP Connection For DirectPlay]' <<<"$reg"
+}
+
 run_tests

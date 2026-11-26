@@ -145,8 +145,14 @@ aoe_install_dplay() {
 }
 
 aoe_dplay_reg() {
-  local exe f
+  local exe f view sp
   printf 'REGEDIT4\n\n'
+  # dpmodemx.dll calls TAPI, which Wine stubs; enumerating it crashes the game's network thread.
+  for view in 'Software\Wow6432Node' 'Software'; do
+    for sp in 'Modem Connection For DirectPlay' 'Serial Connection For DirectPlay'; do
+      printf '[-HKEY_LOCAL_MACHINE\\%s\\Microsoft\\DirectPlay\\Service Providers\\%s]\n\n' "$view" "$sp"
+    done
+  done
   for exe in EMPIRESX.EXE Empires.exe dplaysvr.exe; do
     printf '[HKEY_CURRENT_USER\\Software\\Wine\\AppDefaults\\%s\\DllOverrides]\n' "$exe"
     for f in $AOE_DPLAY_FILES; do
