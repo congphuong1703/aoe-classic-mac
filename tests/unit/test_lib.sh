@@ -318,4 +318,32 @@ test_no_upgrade_when_already_full() {
   assert_eq "" "$out" "no offer when full already imported"
 }
 
+test_neutralize_local_dplay_renames_game_copies() {
+  make_game g
+  printf 'ego dplayx' > g/dplayx.dll
+  printf 'ego dpwsockx' > g/DPWSOCKX.DLL
+  aoe_neutralize_local_dplay g
+  assert_eq 0 "$?" "status"
+  assert_fail test -e g/dplayx.dll
+  assert_fail test -e g/DPWSOCKX.DLL
+  assert_eq "ego dplayx" "$(cat g/dplayx.dll.ego-disabled)" "dplayx kept"
+  assert_eq "ego dpwsockx" "$(cat g/DPWSOCKX.DLL.ego-disabled)" "dpwsockx kept"
+}
+
+test_neutralize_local_dplay_noop_when_absent() {
+  make_game g
+  assert_ok aoe_neutralize_local_dplay g
+  assert_eq "" "$(ls g | grep -i ego-disabled)" "nothing renamed"
+}
+
+test_neutralize_local_dplay_idempotent() {
+  make_game g
+  printf 'a' > g/dplayx.dll
+  aoe_neutralize_local_dplay g
+  printf 'b' > g/dplayx.dll
+  aoe_neutralize_local_dplay g
+  assert_eq a "$(cat g/dplayx.dll.ego-disabled)" "first backup preserved"
+  assert_fail test -e g/dplayx.dll
+}
+
 run_tests

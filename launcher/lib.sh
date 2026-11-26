@@ -249,3 +249,15 @@ aoe_full_upgrade_candidate() {
     [ -n "$d" ] && [ "$(aoe_detect_variant "$d")" = full ] && { printf '%s' "$d"; return 0; }
   done < <(aoe_find_game_candidates)
 }
+
+aoe_neutralize_local_dplay() {
+  local name f
+  for name in dplayx.dll dpwsockx.dll; do
+    f=$(aoe_find_file_ci "$1" "$name") || continue
+    if [ -e "$f.ego-disabled" ]; then
+      rm -f "$f"
+    else
+      mv "$f" "$f.ego-disabled" || return 1
+    fi
+  done
+}
