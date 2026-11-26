@@ -1,0 +1,30 @@
+#!/bin/bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+DL="$ROOT/runtime/downloads"
+APP="$ROOT/dist/AOE.app"
+RES="$APP/Contents/Resources"
+
+[ -x "$DL/wine/bin/wine" ] || { echo "run scripts/fetch.sh first" >&2; exit 1; }
+
+rm -rf "$APP"
+mkdir -p "$APP/Contents/MacOS" "$RES/cnc-ddraw" "$RES/config"
+
+cp "$ROOT/launcher/AOE" "$APP/Contents/MacOS/AOE"
+cp "$ROOT/launcher/Info.plist" "$APP/Contents/Info.plist"
+cp "$ROOT/launcher/lib.sh" "$RES/lib.sh"
+cp -R "$ROOT/config/wine" "$ROOT/config/ddraw" "$RES/config/"
+cp "$DL/cnc-ddraw/ddraw.dll" "$RES/cnc-ddraw/"
+cp -R "$DL/cnc-ddraw/Shaders" "$RES/cnc-ddraw/"
+cp -cR "$DL/wine" "$RES/wine" 2>/dev/null || cp -R "$DL/wine" "$RES/wine"
+
+while IFS= read -r rel; do
+  case "$rel" in ''|'#'*) continue ;; esac
+  rm -rf "${RES:?}/wine/$rel"
+done < "$ROOT/scripts/strip-list.txt"
+
+xattr -cr "$APP"
+codesign --force --deep -s - "$APP" >/dev/null 2>&1
+codesign --verify --deep "$APP"
+echo "built $APP ($(du -sh "$APP" | cut -f1))"

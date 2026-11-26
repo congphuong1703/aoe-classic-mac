@@ -42,3 +42,13 @@ Ghi lại các quyết định kỹ thuật: nguyên nhân và dữ liệu đo �
 - **Đo nhanh (chưa phải benchmark chính thức).**
   - RSS của EMPIRESX.EXE từ 47 đến 87 MB. Cả cây tiến trình (wineserver + 2 winedevice + game) dưới 110 MB.
   - CPU của game có lúc 16.8% khi ở màn hình multiplayer. Task 5 cần đo kỹ.
+
+## 2026-11-26: AOE.app build (chưa lược bớt)
+
+- Build xong `dist/AOE.app`, dung lượng 668 MB. Ký ad-hoc, `codesign --verify --deep` đạt.
+- Smoke test (đo thật) đều đạt ở ba chế độ: thoát bình thường, `--kill-game` (SIGKILL), và `env -i` với PATH tối thiểu không có Homebrew. Cả ba đều kiểm tra:
+  - game sống ít nhất 30 giây và không hiện hộp thoại lỗi;
+  - mở app lần hai không sinh thêm bản game thứ hai;
+  - sau khi thoát không còn tiến trình Wine nào.
+- Quét `otool -L` cả bundle: chỉ có `libSDL2-2.0.0.dylib`, và chỉ có install-name (ID) của chính nó trỏ về `/opt/local/lib`. ID đó không ảnh hưởng khi dylib được nạp, nên không phụ thuộc gì vào máy. Không có tham chiếu nào tới `/opt/homebrew` hay `/usr/local`.
+- Chưa test trên Mac sạch vì anh không có máy thứ hai. Việc "chạy được trên máy không có Homebrew" hiện là **suy luận**, dựa trên `otool` và lần chạy `env -i`.

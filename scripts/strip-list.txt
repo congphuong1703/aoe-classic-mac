@@ -1,0 +1,1 @@
+# Paths under Contents/Resources/wine removed from the app. One per line.
