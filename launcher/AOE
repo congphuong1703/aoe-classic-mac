@@ -10,7 +10,7 @@ WINESERVER="$RES/wine/bin/wineserver"
 GAME_WINDIR='C:\AOE\'
 
 alert() {
-  /usr/bin/osascript -e 'on run argv' -e 'display dialog (item 1 of argv) with title "Age of Empires" buttons {"OK"} default button 1 with icon caution' -e 'end run' "$1" >/dev/null 2>&1
+  /usr/bin/osascript -e 'on run argv' -e 'display dialog (item 1 of argv) with title "AOE Classic" buttons {"OK"} default button 1 with icon caution' -e 'end run' "$1" >/dev/null 2>&1
 }
 
 fail() {
@@ -25,7 +25,7 @@ to_windows_path() {
 
 offer_rosetta_install() {
   local answer
-  answer=$(/usr/bin/osascript -e 'display dialog "AOE cần Rosetta 2 để chạy game Windows trên chip Apple. Cài Rosetta ngay bây giờ? (cần mật khẩu quản trị, có thể cần Internet)" with title "Age of Empires" buttons {"Thoát", "Cài Rosetta"} default button 2' -e 'button returned of result' 2>/dev/null)
+  answer=$(/usr/bin/osascript -e 'display dialog "AOE cần Rosetta 2 để chạy game Windows trên chip Apple. Cài Rosetta ngay bây giờ? (cần mật khẩu quản trị, có thể cần Internet)" with title "AOE Classic" buttons {"Thoát", "Cài Rosetta"} default button 2' -e 'button returned of result' 2>/dev/null)
   [ "$answer" = "Cài Rosetta" ] || exit 1
   /usr/bin/osascript -e 'do shell script "/usr/sbin/softwareupdate --install-rosetta --agree-to-license" with administrator privileges' >/dev/null 2>&1 ||
     fail "Cài Rosetta không thành công. Mở Terminal và chạy: softwareupdate --install-rosetta"

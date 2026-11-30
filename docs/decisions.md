@@ -185,3 +185,8 @@ Ghi lại các quyết định kỹ thuật: nguyên nhân và dữ liệu đo �
 - **Giữ nguyên tên nội bộ:** thư mục dữ liệu `~/Library/Application Support/AOE Classic` vẫn giữ tên cũ, để không mất bản game đã import, prefix và save.
 - **Logo:** `scripts/game_icon.py` đọc icon gốc (36×36, 8-bit) từ `Empiresx.exe` trong bản game local, phóng to theo kiểu nearest-neighbor rồi tạo `.icns`. Repo không chứa icon này. Nếu máy không có game, app dùng icon tự vẽ `launcher/icon/AOE.icns`.
 - **Lưu ý:** icon là tài sản của Microsoft. DMG build trên máy có game sẽ mang icon này đi. Nếu muốn tuân thủ chặt quy tắc "không phát hành file game", build DMG với `AOE_ICON_GAME=/nonexistent`.
+
+## 2026-11-30: Bản DMG phát hành không chứa gì của Microsoft
+
+- **Tên app:** đổi lại thành "AOE Classic" ở `Info.plist`, tiêu đề hộp thoại, plist nhúng trong Wine loader, tên `.app` và tên volume DMG. "Age of Empires" là thương hiệu của Microsoft, dùng làm tên app dễ bị hiểu là sản phẩm chính thức. Hướng dẫn cài đặt ghi rõ đây là launcher không chính thức.
+- **Icon:** `build.sh` mặc định dùng icon tự vẽ `launcher/icon/AOE.icns`. Icon gốc của game chỉ được nhúng khi đặt `AOE_ICON_GAME=<thư mục game>`, dành cho bản tự dùng, **không gửi đi**.
