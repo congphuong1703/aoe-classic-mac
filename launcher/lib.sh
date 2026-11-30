@@ -162,6 +162,12 @@ aoe_dplay_reg() {
   done
 }
 
+# Wine re-runs wine.inf whenever the app's Wine is newer than the prefix, which re-adds the
+# Modem/Serial providers that aoe_dplay_reg removed.
+aoe_dplay_reg_stale() {
+  grep -qE 'DirectPlay\\\\Service Providers\\\\(Modem|Serial) Connection For DirectPlay\]' "$1/system.reg"
+}
+
 aoe_variant_key() {
   case "$1" in
     trial) echo 'Age of Empires Expansion Trial' ;;

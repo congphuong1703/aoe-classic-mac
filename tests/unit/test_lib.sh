@@ -355,6 +355,14 @@ test_dplay_reg_removes_modem_and_serial_providers() {
   assert_fail grep -qF 'Internet TCP/IP Connection For DirectPlay]' <<<"$reg"
 }
 
+test_dplay_reg_stale_when_wine_update_restores_modem() {
+  mkdir -p pfx
+  printf '[Software\\\\Microsoft\\\\DirectPlay\\\\Service Providers\\\\Internet TCP/IP Connection For DirectPlay] 1\n' > pfx/system.reg
+  assert_fail aoe_dplay_reg_stale pfx
+  printf '[Software\\\\Wow6432Node\\\\Microsoft\\\\DirectPlay\\\\Service Providers\\\\Modem Connection For DirectPlay] 1\n' >> pfx/system.reg
+  assert_ok aoe_dplay_reg_stale pfx
+}
+
 fake_screens_two() { printf '0 0 1440 900 1\n-2560 -499 2560 1440 0\n'; }
 fake_screens_one() { printf '0 0 1440 900 1\n'; }
 

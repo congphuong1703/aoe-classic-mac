@@ -98,7 +98,13 @@ init_prefix_if_needed() {
 
 setup_multiplayer_if_needed() {
   aoe_has_native_dplay "$AOE_PREFIX" && aoe_neutralize_local_dplay "$AOE_GAME_DIR"
-  [ -f "$AOE_PREFIX/.aoe-mp-ready" ] && return 0
+  if [ -f "$AOE_PREFIX/.aoe-mp-ready" ]; then
+    aoe_dplay_reg_stale "$AOE_PREFIX" || return 0
+    aoe_dplay_reg > "$AOE_PREFIX/aoe-dplay.reg" &&
+      "$WINE" regedit /S "$(to_windows_path "$AOE_PREFIX/aoe-dplay.reg")" &&
+      "$WINESERVER" -w
+    return 0
+  fi
   local log="$AOE_LOG_DIR/setup-mp-$(date +%Y%m%d-%H%M%S).log"
   aoe_install_dplay "$AOE_GAME_DIR" "$AOE_PREFIX" > "$log" 2>&1
   case $? in

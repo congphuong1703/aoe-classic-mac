@@ -190,3 +190,13 @@ Ghi lại các quyết định kỹ thuật: nguyên nhân và dữ liệu đo �
 
 - **Tên app:** đổi lại thành "AOE Classic" ở `Info.plist`, tiêu đề hộp thoại, plist nhúng trong Wine loader, tên `.app` và tên volume DMG. "Age of Empires" là thương hiệu của Microsoft, dùng làm tên app dễ bị hiểu là sản phẩm chính thức. Hướng dẫn cài đặt ghi rõ đây là launcher không chính thức.
 - **Icon:** `build.sh` mặc định dùng icon tự vẽ `launcher/icon/AOE.icns`. Icon gốc của game chỉ được nhúng khi đặt `AOE_ICON_GAME=<thư mục game>`, dành cho bản tự dùng, **không gửi đi**.
+
+## 2026-11-30: Bấm Multiplayer → OK thì game thoát (lỗi cũ quay lại)
+
+- **Triệu chứng:** anh báo vào Multiplayer, bấm OK là bị văng ra. Log run không có lỗi vì `WINEDEBUG=-all`.
+- **Bằng chứng trong prefix:**
+  - `aoe-dplay.reg` (xóa Modem/Serial) chạy lúc 11-26 13:49, nhưng `system.reg` lại có khóa Modem/Serial ở cả hai nhánh, timestamp 11-26 13:57.
+  - `.update-timestamp` của prefix = mtime `wine.inf` của app mới (11-30 15:37). Mỗi lần build lại app, `wine.inf` có mtime mới, Wine chạy lại `wine.inf` khi mở game và **thêm lại** Modem/Serial.
+  - `.aoe-mp-ready` đã có, nên launcher không bao giờ xóa lại chúng. Đây đúng là nguyên nhân crash đã ghi ở mục "Lỗi 2" (TAPI stub).
+- **Cách sửa:** `aoe_dplay_reg_stale` kiểm tra `system.reg` mỗi lần mở. Nếu Modem/Serial quay lại thì chạy lại `aoe-dplay.reg`.
+- **Chưa đo:** chưa mở game thật để bấm Multiplayer → OK sau khi sửa.
