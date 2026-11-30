@@ -1,8 +1,12 @@
 import plistlib
+import subprocess
 import sys
 
 # The Wine loader embeds its Info.plist in a fixed-size __TEXT,__info_plist section;
 # macOS reads the Dock/menu name from there, so it is rewritten in place and padded.
+# The signature seals that section: unless the loader is re-signed, macOS cannot read
+# its signing identifier, so the app never shows up under Privacy > Local Network
+# and LAN discovery is silently blocked.
 
 
 def brand(path, name, bundle_id):
@@ -29,6 +33,8 @@ def brand(path, name, bundle_id):
 
     data[start:end] = blob + b" " * (capacity - len(blob))
     open(path, "wb").write(data)
+    subprocess.run(["/usr/bin/codesign", "--force", "-s", "-", "-i", bundle_id, path],
+                   check=True, capture_output=True)
 
 
 if __name__ == "__main__":
